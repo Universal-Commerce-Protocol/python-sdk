@@ -1878,16 +1878,9 @@
             "description": "A 3DS device data collection Action.",
             "items": {
               "type": "object",
-              "required": [
-                "config"
-              ],
               "properties": {
                 "config": {
                   "type": "object",
-                  "required": [
-                    "payment_instrument_id",
-                    "url"
-                  ],
                   "properties": {
                     "payment_instrument_id": {
                       "type": "string",
@@ -1900,10 +1893,17 @@
                       "description": "URL for the invisible device data collection surface."
                     }
                   },
+                  "required": [
+                    "payment_instrument_id",
+                    "url"
+                  ],
                   "title": "ActionsDeviceDataCollectionConfig",
                   "additionalProperties": true
                 }
               },
+              "required": [
+                "config"
+              ],
               "title": "ActionsDeviceDataCollection",
               "additionalProperties": true
             }
@@ -1913,16 +1913,9 @@
             "description": "A 3DS challenge Action.",
             "items": {
               "type": "object",
-              "required": [
-                "config"
-              ],
               "properties": {
                 "config": {
                   "type": "object",
-                  "required": [
-                    "payment_instrument_id",
-                    "url"
-                  ],
                   "properties": {
                     "payment_instrument_id": {
                       "type": "string",
@@ -1935,10 +1928,17 @@
                       "description": "URL for the buyer-facing 3DS challenge surface."
                     }
                   },
+                  "required": [
+                    "payment_instrument_id",
+                    "url"
+                  ],
                   "title": "ActionsThreeDsChallengeConfig",
                   "additionalProperties": true
                 }
               },
+              "required": [
+                "config"
+              ],
               "title": "ActionsThreeDsChallenge",
               "additionalProperties": true
             }
@@ -1960,6 +1960,12 @@
         "type": "object"
       },
       "Adjustment": {
+        "required": [
+          "id",
+          "type",
+          "occurred_at",
+          "status"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -1987,10 +1993,6 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "id",
-                "quantity"
-              ],
               "properties": {
                 "id": {
                   "type": "string",
@@ -2007,6 +2009,10 @@
                   "description": "The settled measurement this adjustment reconciles (for example, actual picked weight), present when the line's price settles by measurement. Its unit identity MUST match the line's pricing basis (`item.unit_price` measure/reference unit); no unit conversion. A pure price settlement uses `quantity: 0` together with `measure` and a totals delta."
                 }
               },
+              "required": [
+                "id",
+                "quantity"
+              ],
               "title": "AdjustmentLineItem",
               "additionalProperties": true
             },
@@ -2024,12 +2030,6 @@
             "description": "Human-readable reason or description (e.g., 'Defective item', 'Customer requested')."
           }
         },
-        "required": [
-          "id",
-          "type",
-          "occurred_at",
-          "status"
-        ],
         "title": "Adjustment",
         "description": "Post-order event that exists independently of fulfillment. Typically represents money movements but can be any post-order change. Polymorphic type that can optionally reference line items.",
         "type": "object",
@@ -2454,6 +2454,90 @@
         "additionalProperties": true,
         "title": "Buyer",
         "type": "object"
+      },
+      "BuyerCompleteRequest": {
+        "properties": {
+          "first_name": {
+            "type": "string",
+            "description": "First name of the buyer."
+          },
+          "last_name": {
+            "type": "string",
+            "description": "Last name of the buyer."
+          },
+          "email": {
+            "type": "string",
+            "description": "Email of the buyer."
+          },
+          "phone_number": {
+            "type": "string",
+            "description": "E.164 standard."
+          },
+          "consent": {
+            "$ref": "#/components/schemas/ConsentCompleteRequest",
+            "description": "Per-purpose consent decisions and business-advertised consent options."
+          }
+        },
+        "additionalProperties": true,
+        "title": "BuyerCompleteRequest",
+        "type": "object",
+        "description": "Request payload to complete a Buyer."
+      },
+      "BuyerCreateRequest": {
+        "properties": {
+          "first_name": {
+            "type": "string",
+            "description": "First name of the buyer."
+          },
+          "last_name": {
+            "type": "string",
+            "description": "Last name of the buyer."
+          },
+          "email": {
+            "type": "string",
+            "description": "Email of the buyer."
+          },
+          "phone_number": {
+            "type": "string",
+            "description": "E.164 standard."
+          },
+          "consent": {
+            "$ref": "#/components/schemas/ConsentCreateRequest",
+            "description": "Per-purpose consent decisions and business-advertised consent options."
+          }
+        },
+        "additionalProperties": true,
+        "title": "BuyerCreateRequest",
+        "type": "object",
+        "description": "Request payload to create a new Buyer."
+      },
+      "BuyerUpdateRequest": {
+        "properties": {
+          "first_name": {
+            "type": "string",
+            "description": "First name of the buyer."
+          },
+          "last_name": {
+            "type": "string",
+            "description": "Last name of the buyer."
+          },
+          "email": {
+            "type": "string",
+            "description": "Email of the buyer."
+          },
+          "phone_number": {
+            "type": "string",
+            "description": "E.164 standard."
+          },
+          "consent": {
+            "$ref": "#/components/schemas/ConsentUpdateRequest",
+            "description": "Per-purpose consent decisions and business-advertised consent options."
+          }
+        },
+        "additionalProperties": true,
+        "title": "BuyerUpdateRequest",
+        "type": "object",
+        "description": "Request payload to update an existing Buyer."
       },
       "CapabilityBase": {
         "required": [
@@ -2919,7 +3003,7 @@
             "$ref": "#/components/schemas/Attribution"
           },
           "buyer": {
-            "$ref": "#/components/schemas/Buyer",
+            "$ref": "#/components/schemas/BuyerCreateRequest",
             "description": "Buyer with consent tracking."
           },
           "discounts": {
@@ -2954,7 +3038,7 @@
             "$ref": "#/components/schemas/Attribution"
           },
           "buyer": {
-            "$ref": "#/components/schemas/Buyer",
+            "$ref": "#/components/schemas/BuyerUpdateRequest",
             "description": "Buyer with consent tracking."
           },
           "discounts": {
@@ -2982,9 +3066,6 @@
         "description": "A fulfillment method on a catalog variant: how the variant can be fulfilled, and its availability.",
         "type": "object",
         "additionalProperties": true,
-        "required": [
-          "type"
-        ],
         "properties": {
           "type": {
             "type": "string",
@@ -3009,7 +3090,10 @@
               "$ref": "#/components/schemas/FulfillmentOptionBase"
             }
           }
-        }
+        },
+        "required": [
+          "type"
+        ]
       },
       "CatalogGetProductRequest": {
         "type": "object",
@@ -3386,7 +3470,7 @@
       "CheckoutCompleteRequest": {
         "properties": {
           "buyer": {
-            "$ref": "#/components/schemas/Buyer",
+            "$ref": "#/components/schemas/BuyerCompleteRequest",
             "description": "Buyer with consent tracking."
           },
           "signals": {
@@ -3437,7 +3521,7 @@
                 "description": "Cart ID for checkout initialization. The Business MUST reject requests using it without negotiated Cart support. Cart contents take precedence over overlapping checkout fields; line_items may be omitted or empty."
               },
               "buyer": {
-                "$ref": "#/components/schemas/Buyer",
+                "$ref": "#/components/schemas/BuyerCreateRequest",
                 "description": "Buyer with consent tracking."
               },
               "context": {
@@ -3482,7 +3566,7 @@
                 "description": "Cart ID for checkout initialization. The Business MUST reject requests using it without negotiated Cart support. Cart contents take precedence over overlapping checkout fields; line_items may be omitted or empty."
               },
               "buyer": {
-                "$ref": "#/components/schemas/Buyer",
+                "$ref": "#/components/schemas/BuyerCreateRequest",
                 "description": "Buyer with consent tracking."
               },
               "context": {
@@ -3527,7 +3611,7 @@
             "description": "List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses."
           },
           "buyer": {
-            "$ref": "#/components/schemas/Buyer",
+            "$ref": "#/components/schemas/BuyerUpdateRequest",
             "description": "Buyer with consent tracking."
           },
           "context": {
@@ -3569,6 +3653,28 @@
           "$ref": "#/components/schemas/ConsentPurpose"
         },
         "title": "Consent"
+      },
+      "ConsentCompleteRequest": {
+        "type": "object",
+        "description": "Request payload to complete a Consent. Per-purpose consent. Keys are reverse-DNS purpose identifiers. UCP defines four well-known purposes: `dev.ucp.consent.marketing`, `dev.ucp.consent.analytics`, `dev.ucp.consent.preferences`, `dev.ucp.consent.sale_or_sharing`. Vendors and merchants may define additional purposes under their own reverse-DNS namespace.",
+        "propertyNames": {
+          "$ref": "#/components/schemas/ReverseDomainName"
+        },
+        "additionalProperties": {
+          "$ref": "#/components/schemas/ConsentPurposeCompleteRequest"
+        },
+        "title": "ConsentCompleteRequest"
+      },
+      "ConsentCreateRequest": {
+        "type": "object",
+        "description": "Request payload to create a new Consent. Per-purpose consent. Keys are reverse-DNS purpose identifiers. UCP defines four well-known purposes: `dev.ucp.consent.marketing`, `dev.ucp.consent.analytics`, `dev.ucp.consent.preferences`, `dev.ucp.consent.sale_or_sharing`. Vendors and merchants may define additional purposes under their own reverse-DNS namespace.",
+        "propertyNames": {
+          "$ref": "#/components/schemas/ReverseDomainName"
+        },
+        "additionalProperties": {
+          "$ref": "#/components/schemas/ConsentPurposeCreateRequest"
+        },
+        "title": "ConsentCreateRequest"
       },
       "ConsentPurpose": {
         "type": "object",
@@ -3616,6 +3722,108 @@
         "title": "ConsentPurpose",
         "additionalProperties": true
       },
+      "ConsentPurposeCompleteRequest": {
+        "type": "object",
+        "description": "Request payload to complete a ConsentPurpose. A buyer's consent decision for a purpose (e.g., marketing, analytics). Carries the current binary state, its source (business default or platform-captured buyer decision), human-readable context, and optional refinements scoping the decision to specific channels, vendors, or programs.",
+        "properties": {
+          "granted": {
+            "type": "boolean",
+            "description": "Whether consent has been granted for this purpose. The `source` field identifies who asserted this state (business default or platform-captured buyer preference)."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "business",
+              "platform"
+            ],
+            "description": "Identifies the party that asserted the current `granted` value. `business` means the value reflects the business's default policy; `platform` means the value reflects an explicit buyer decision captured by the platform."
+          },
+          "segments": {
+            "type": "object",
+            "description": "Optional refinements scoping this purpose to specific channels, vendors, or programs. Keys are reverse-DNS identifiers. UCP currently defines two well-known segment identifiers under `dev.ucp.consent.marketing`: `dev.ucp.consent.marketing.email`, `dev.ucp.consent.marketing.sms`. Other segments follow vendor or merchant reverse-DNS conventions.",
+            "propertyNames": {
+              "$ref": "#/components/schemas/ReverseDomainName"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ConsentSegmentCompleteRequest"
+            }
+          }
+        },
+        "required": [
+          "granted",
+          "source"
+        ],
+        "title": "ConsentPurposeCompleteRequest",
+        "additionalProperties": true
+      },
+      "ConsentPurposeCreateRequest": {
+        "type": "object",
+        "description": "Request payload to create a new ConsentPurpose. A buyer's consent decision for a purpose (e.g., marketing, analytics). Carries the current binary state, its source (business default or platform-captured buyer decision), human-readable context, and optional refinements scoping the decision to specific channels, vendors, or programs.",
+        "properties": {
+          "granted": {
+            "type": "boolean",
+            "description": "Whether consent has been granted for this purpose. The `source` field identifies who asserted this state (business default or platform-captured buyer preference)."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "business",
+              "platform"
+            ],
+            "description": "Identifies the party that asserted the current `granted` value. `business` means the value reflects the business's default policy; `platform` means the value reflects an explicit buyer decision captured by the platform."
+          },
+          "segments": {
+            "type": "object",
+            "description": "Optional refinements scoping this purpose to specific channels, vendors, or programs. Keys are reverse-DNS identifiers. UCP currently defines two well-known segment identifiers under `dev.ucp.consent.marketing`: `dev.ucp.consent.marketing.email`, `dev.ucp.consent.marketing.sms`. Other segments follow vendor or merchant reverse-DNS conventions.",
+            "propertyNames": {
+              "$ref": "#/components/schemas/ReverseDomainName"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ConsentSegmentCreateRequest"
+            }
+          }
+        },
+        "required": [
+          "granted",
+          "source"
+        ],
+        "title": "ConsentPurposeCreateRequest",
+        "additionalProperties": true
+      },
+      "ConsentPurposeUpdateRequest": {
+        "type": "object",
+        "description": "Request payload to update an existing ConsentPurpose. A buyer's consent decision for a purpose (e.g., marketing, analytics). Carries the current binary state, its source (business default or platform-captured buyer decision), human-readable context, and optional refinements scoping the decision to specific channels, vendors, or programs.",
+        "properties": {
+          "granted": {
+            "type": "boolean",
+            "description": "Whether consent has been granted for this purpose. The `source` field identifies who asserted this state (business default or platform-captured buyer preference)."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "business",
+              "platform"
+            ],
+            "description": "Identifies the party that asserted the current `granted` value. `business` means the value reflects the business's default policy; `platform` means the value reflects an explicit buyer decision captured by the platform."
+          },
+          "segments": {
+            "type": "object",
+            "description": "Optional refinements scoping this purpose to specific channels, vendors, or programs. Keys are reverse-DNS identifiers. UCP currently defines two well-known segment identifiers under `dev.ucp.consent.marketing`: `dev.ucp.consent.marketing.email`, `dev.ucp.consent.marketing.sms`. Other segments follow vendor or merchant reverse-DNS conventions.",
+            "propertyNames": {
+              "$ref": "#/components/schemas/ReverseDomainName"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ConsentSegmentUpdateRequest"
+            }
+          }
+        },
+        "required": [
+          "granted",
+          "source"
+        ],
+        "title": "ConsentPurposeUpdateRequest",
+        "additionalProperties": true
+      },
       "ConsentSegment": {
         "type": "object",
         "description": "A buyer's consent decision for a specific refinement of a parent purpose (e.g., email marketing under the marketing purpose). Overrides the parent's `granted` value for this scope. Segments do not nest further.",
@@ -3651,6 +3859,89 @@
         ],
         "title": "ConsentSegment",
         "additionalProperties": true
+      },
+      "ConsentSegmentCompleteRequest": {
+        "type": "object",
+        "description": "Request payload to complete a ConsentSegment. A buyer's consent decision for a specific refinement of a parent purpose (e.g., email marketing under the marketing purpose). Overrides the parent's `granted` value for this scope. Segments do not nest further.",
+        "properties": {
+          "granted": {
+            "type": "boolean",
+            "description": "Whether consent has been granted for this segment. Overrides the parent purpose's `granted` value for this specific scope."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "business",
+              "platform"
+            ],
+            "description": "Identifies the party that asserted the current `granted` value for this segment. `business` means the value reflects the business's default policy; `platform` means the value reflects an explicit buyer decision captured by the platform."
+          }
+        },
+        "required": [
+          "granted",
+          "source"
+        ],
+        "title": "ConsentSegmentCompleteRequest",
+        "additionalProperties": true
+      },
+      "ConsentSegmentCreateRequest": {
+        "type": "object",
+        "description": "Request payload to create a new ConsentSegment. A buyer's consent decision for a specific refinement of a parent purpose (e.g., email marketing under the marketing purpose). Overrides the parent's `granted` value for this scope. Segments do not nest further.",
+        "properties": {
+          "granted": {
+            "type": "boolean",
+            "description": "Whether consent has been granted for this segment. Overrides the parent purpose's `granted` value for this specific scope."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "business",
+              "platform"
+            ],
+            "description": "Identifies the party that asserted the current `granted` value for this segment. `business` means the value reflects the business's default policy; `platform` means the value reflects an explicit buyer decision captured by the platform."
+          }
+        },
+        "required": [
+          "granted",
+          "source"
+        ],
+        "title": "ConsentSegmentCreateRequest",
+        "additionalProperties": true
+      },
+      "ConsentSegmentUpdateRequest": {
+        "type": "object",
+        "description": "Request payload to update an existing ConsentSegment. A buyer's consent decision for a specific refinement of a parent purpose (e.g., email marketing under the marketing purpose). Overrides the parent's `granted` value for this scope. Segments do not nest further.",
+        "properties": {
+          "granted": {
+            "type": "boolean",
+            "description": "Whether consent has been granted for this segment. Overrides the parent purpose's `granted` value for this specific scope."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "business",
+              "platform"
+            ],
+            "description": "Identifies the party that asserted the current `granted` value for this segment. `business` means the value reflects the business's default policy; `platform` means the value reflects an explicit buyer decision captured by the platform."
+          }
+        },
+        "required": [
+          "granted",
+          "source"
+        ],
+        "title": "ConsentSegmentUpdateRequest",
+        "additionalProperties": true
+      },
+      "ConsentUpdateRequest": {
+        "type": "object",
+        "description": "Request payload to update an existing Consent. Per-purpose consent. Keys are reverse-DNS purpose identifiers. UCP defines four well-known purposes: `dev.ucp.consent.marketing`, `dev.ucp.consent.analytics`, `dev.ucp.consent.preferences`, `dev.ucp.consent.sale_or_sharing`. Vendors and merchants may define additional purposes under their own reverse-DNS namespace.",
+        "propertyNames": {
+          "$ref": "#/components/schemas/ReverseDomainName"
+        },
+        "additionalProperties": {
+          "$ref": "#/components/schemas/ConsentPurposeUpdateRequest"
+        },
+        "title": "ConsentUpdateRequest"
       },
       "ConstraintExpression": {
         "additionalProperties": false,
@@ -9891,6 +10182,11 @@
         "additionalProperties": true
       },
       "PurchaseOption": {
+        "required": [
+          "id",
+          "title",
+          "price"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -9917,15 +10213,10 @@
             "description": "The recurring orders that follow the current purchase, as consecutive schedules in the order they take effect. Present only on an option that results in recurring orders; binding once selected on a cart or checkout line."
           }
         },
-        "additionalProperties": true,
         "title": "PurchaseOption",
         "description": "One way to buy a variant: once, or as a subscription. The Business lists the options it sells; the Platform selects one by `id`.",
         "type": "object",
-        "required": [
-          "id",
-          "title",
-          "price"
-        ]
+        "additionalProperties": true
       },
       "PurchaseOptionsDetailProduct": {
         "description": "A get_product detail product whose variants carry purchase options. Used by get_product.",
@@ -12553,6 +12844,10 @@
         }
       },
       "SubscriptionSchedule": {
+        "required": [
+          "description",
+          "totals"
+        ],
         "properties": {
           "description": {
             "$ref": "#/components/schemas/Description",
@@ -12593,14 +12888,10 @@
             "description": "RFC 3339 date-time after which no order is placed under this schedule, before the next schedule's `starts_at`. On the last schedule it marks a subscription that ends on its own; omitted there, the orders continue until the buyer cancels."
           }
         },
-        "additionalProperties": true,
         "title": "SubscriptionSchedule",
         "description": "One run of recurring orders on one set of terms: a buyer-facing `description`, each order's `totals`, an optional stated regular `interval`, and when the run starts and ends.",
         "type": "object",
-        "required": [
-          "description",
-          "totals"
-        ]
+        "additionalProperties": true
       },
       "Success": {
         "description": "UCP metadata with status 'success'. Use for response branches that carry the expected payload.",
