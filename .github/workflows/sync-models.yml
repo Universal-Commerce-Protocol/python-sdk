@@ -251,7 +251,7 @@ jobs:
           uv run ruff check src/ucp_sdk/models
           uv run ruff format --check src/ucp_sdk/models
 
-          if [ "$FORCE_RESYNC" != "true" ] && git diff --quiet "origin/${UCP_REF}" -- src/ucp_sdk/openapi.json src/ucp_sdk/models/schemas/_generated.py; then
+          if [ "$FORCE_RESYNC" != "true" ] && git diff --quiet "origin/${UCP_REF}" -- src/ucp_sdk/openapi.json src/ucp_sdk/models/schemas; then
             git checkout -- ucp-lock.json src/ucp_sdk/openapi.json src/ucp_sdk/models/schemas
             if [ -n "$OPEN_ROLLING_PR" ] && [ "$ROLLING_COVERED" = "true" ]; then echo "close_pr=true" >> "$GITHUB_OUTPUT"; fi
             exit 0
@@ -259,7 +259,7 @@ jobs:
           if [ "$FORCE_RESYNC" != "true" ] && [ -n "$OPEN_ROLLING_PR" ] \
             && git show-ref --verify --quiet "refs/remotes/origin/${ROLLING_BRANCH}" \
             && git merge-base --is-ancestor "origin/${UCP_REF}" "origin/${ROLLING_BRANCH}" \
-            && git diff --quiet "origin/${ROLLING_BRANCH}" -- src/ucp_sdk/openapi.json src/ucp_sdk/models/schemas/_generated.py; then
+            && git diff --quiet "origin/${ROLLING_BRANCH}" -- src/ucp_sdk/openapi.json src/ucp_sdk/models/schemas; then
             git checkout -- ucp-lock.json src/ucp_sdk/openapi.json src/ucp_sdk/models/schemas
             exit 0
           fi
@@ -293,7 +293,7 @@ jobs:
           if [ "$HAS_CHANGES" != "true" ]; then
             if [ -n "$OPEN_ROLLING_PR" ]; then
               gh pr close "$OPEN_ROLLING_PR" --repo "$REPOSITORY" --delete-branch \
-                --comment "Closing sync PR because generated models at \`${NEW_SHA}\` match \`${UCP_REF}\`."
+                --comment "Closing sync PR because \`src/ucp_sdk/openapi.json\` and generated models at \`${NEW_SHA}\` match \`${UCP_REF}\`."
             fi
             exit 0
           fi

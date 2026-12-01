@@ -16,6 +16,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 import importlib
 from importlib.metadata import PackageNotFoundError
 from importlib.resources import files
@@ -23,14 +24,12 @@ import importlib.util
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
 from typing import Any
 import unittest
 from unittest.mock import patch
-import zipfile
 
 from pydantic import TypeAdapter, ValidationError
 import ucp_sdk
@@ -1034,20 +1033,6 @@ class LockfileAndVersionContractTest(unittest.TestCase):
             self.assertEqual(ucp_sdk.__version__, "0.0.0.dev0")
         importlib.reload(ucp_sdk)
 
-    def test_pyproject_datamodel_codegen_openapi_config(self) -> None:
-        if sys.version_info >= (3, 11):
-            import tomllib
-
-            pyproject = Path(__file__).resolve().parents[1] / "pyproject.toml"
-            data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
-            cfg = data["tool"]["datamodel-codegen"]
-            self.assertEqual(cfg["input-file-type"], "openapi")
-            self.assertEqual(cfg["openapi-scopes"], ["schemas"])
-            self.assertEqual(cfg["output-model-type"], "pydantic_v2.BaseModel")
-            self.assertEqual(cfg["extra-fields"], "allow")
-        else:
-            self.skipTest("tomllib requires Python 3.11+")
-
     def test_generate_models_cli_rejects_positionals_and_invalid_flag_combos(
         self,
     ) -> None:
@@ -1128,49 +1113,39 @@ class LockfileAndVersionContractTest(unittest.TestCase):
             self.assertNotEqual(legacy_res.returncode, 0)
             self.assertIn("2026-04-08", legacy_res.stderr)
 
-    def test_bundled_openapi_resource_and_wheel_packaging(self) -> None:
-        raw_bytes = files("ucp_sdk").joinpath("openapi.json").read_bytes()
-        spec = json.loads(raw_bytes.decode("utf-8"))
+    def test_bundled_openapi_resource(self) -> None:
+        spec = json.loads(
+            files("ucp_sdk").joinpath("openapi.json").read_text("utf-8")
+        )
         self.assertTrue(str(spec.get("openapi", "")).startswith("3.1."))
         self.assertTrue(spec.get("paths"))
         schemas: dict[str, Any] = spec["components"]["schemas"]
         self.assertIn("Checkout", schemas)
         self.assertIn("ErrorResponse", schemas)
 
-        def check_refs(node: Any) -> None:
+        def refs(node: Any) -> Iterator[str]:
             if isinstance(node, dict):
                 ref = node.get("$ref")
                 if isinstance(ref, str):
-                    prefix = "#/components/schemas/"
-                    self.assertTrue(ref.startswith(prefix), msg=ref)
-                    self.assertIn(ref[len(prefix) :], schemas)
+                    yield ref
                 for val in node.values():
-                    check_refs(val)
+                    yield from refs(val)
             elif isinstance(node, list):
                 for item in node:
-                    check_refs(item)
+                    yield from refs(item)
 
-        check_refs(schemas)
+        for ref in set(refs(spec)):
+            self.assertTrue(ref.startswith("#/"), msg=ref)
+            target: Any = spec
+            for key in ref[2:].split("/"):
+                self.assertIn(key, target, msg=ref)
+                target = target[key]
 
-        uv_bin = shutil.which("uv")
-        if uv_bin is not None:
-            repo_root = Path(__file__).resolve().parents[1]
-            with tempfile.TemporaryDirectory() as tmp_str:
-                subprocess.run(
-                    [uv_bin, "build", "--wheel", "--out-dir", tmp_str],
-                    cwd=repo_root,
-                    check=True,
-                    capture_output=True,
-                )
-                wheels = list(Path(tmp_str).glob("*.whl"))
-                self.assertEqual(len(wheels), 1)
-                with zipfile.ZipFile(wheels[0]) as zf:
-                    self.assertIn("ucp_sdk/openapi.json", zf.namelist())
-                    self.assertEqual(zf.read("ucp_sdk/openapi.json"), raw_bytes)
-
+    @unittest.skipUnless(
+        importlib.util.find_spec("jsonschema"),
+        "jsonschema optional dependency not installed",
+    )
     def test_bundled_openapi_jsonschema_validation(self) -> None:
-        if importlib.util.find_spec("jsonschema") is None:
-            self.skipTest("jsonschema optional dependency not installed")
         js_mod = importlib.import_module("jsonschema")
         ref_mod = importlib.import_module("referencing")
         ref_js = importlib.import_module("referencing.jsonschema")

@@ -47,4 +47,4 @@ repos:
     rev: v2.4.1
     hooks:
       - id: codespell
-        args: ["-I", ".codespellignore", "--skip=src/ucp_sdk/openapi.json"]
+        args: ["-I", ".codespellignore"]

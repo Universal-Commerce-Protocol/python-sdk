@@ -229,7 +229,7 @@ def main(argv: list[str] | None = None) -> None:
         if not (schema_dir / "ucp.json").is_file():
             _die(f"Could not locate schema directory under '{spec}'.")
 
-        openapi = tmp / "ucp.openapi.json"
+        openapi, gen_py = tmp / "openapi.json", tmp / "_generated.py"
         _run(
             bin_path,
             "generate-openapi",
@@ -240,26 +240,22 @@ def main(argv: list[str] | None = None) -> None:
             "-o",
             openapi,
         )
-
-        openapi_out = Path("src/ucp_sdk/openapi.json")
-        openapi_out.parent.mkdir(parents=True, exist_ok=True)
-        openapi_out.write_text(
-            openapi.read_text("utf-8").rstrip("\n") + "\n", encoding="utf-8"
-        )
-
-        out_dir = Path("src/ucp_sdk/models/schemas")
-        out_dir.mkdir(parents=True, exist_ok=True)
-        gen_py = out_dir / "_generated.py"
-        gen_py.unlink(missing_ok=True)
         _run(
             sys.executable,
             "-m",
             "datamodel_code_generator",
             "--input",
-            openapi_out,
+            openapi,
             "--output",
             gen_py,
         )
+
+        out_dir = Path("src/ucp_sdk/models/schemas")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        Path("src/ucp_sdk/openapi.json").write_text(
+            openapi.read_text("utf-8").rstrip("\n") + "\n", encoding="utf-8"
+        )
+        shutil.move(gen_py, out_dir / "_generated.py")
         _write_lazy_index(out_dir)
         models_dir = Path("src/ucp_sdk/models")
         _run(sys.executable, "-m", "ruff", "check", "--fix", models_dir)

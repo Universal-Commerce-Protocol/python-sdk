@@ -105,10 +105,11 @@ Generated Pydantic models and type aliases for the Shopping vertical
 (`shopping`, `common`, and `transports` schemas) are lazily re-exported from
 both `ucp_sdk.models` and `ucp_sdk.models.schemas`:
 
-| Package                  | Description                                                                                                |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `ucp_sdk.models`         | Top-level lazy re-export of all generated UCP models (checkout, cart, order, fulfillment, profile, etc.)   |
-| `ucp_sdk.models.schemas` | Lazy re-export of Pydantic v2 models synthesized from the UCP Shopping, Common, and Transports JSON Schema |
+| Package / Resource       | Description                                                                                              |
+| ------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `ucp_sdk.models`         | Top-level lazy re-export of all generated UCP models (checkout, cart, order, fulfillment, profile, etc.) |
+| `ucp_sdk.models.schemas` | Lazy re-export of Pydantic v2 models generated from the bundled Shopping OpenAPI 3.1 specification       |
+| `ucp_sdk/openapi.json`   | Bundled Shopping OpenAPI 3.1 specification (load via `importlib.resources.files("ucp_sdk")`)             |
 
 ### Validation
 
@@ -120,7 +121,7 @@ In particular, open discriminated unions (such as `FulfillmentDestination`,
 `FulfillmentMethod`, and `Provider`) are emitted as untagged unions with an open
 `*Base` fallback (`type: str`), so payloads carrying a known `type`
 discriminator that fail a variant-specific field constraint will deserialize
-into `*Base` unless validated upfront against the compiled JSON Schema.
+into `*Base` unless validated upfront against the bundled OpenAPI schemas.
 
 To enforce normative UCP constraints (capability profile composition,
 directional `ucp_request` / `ucp_response` visibility, `dependentRequired`,
@@ -130,13 +131,16 @@ closed-schema rules):
 1. **In-Memory Runtime Validation (Production Services)**: Load the bundled
    Shopping OpenAPI 3.1 specification directly from `ucp_sdk` via
    `importlib.resources.files("ucp_sdk").joinpath("openapi.json")` (no
-   `ucp-schema` CLI needed for starter Shopping validation; compile custom
-   merchant or extension profiles with
-   `ucp-schema generate-openapi --profile profile.json -o openapi.json`).
-   Because `ucp-schema` resolves all UCP-specific annotations and capability
-   extensions into standard JSON Schema 2020-12, you can validate incoming
-   payloads in memory on every request using
-   [`jsonschema`](https://python-jsonschema.readthedocs.io/) (installed
+   `ucp-schema` CLI needed for starter Shopping validation). Note that the
+   bundled spec is compiled in catalog mode
+   (`--schema-dir --vertical shopping`), so all standard Shopping extensions are
+   optional and DTOs stay open; services that need profile-scoped composition
+   (such as mandatory AP2 or custom extensions) should compile their own spec
+   with `ucp-schema generate-openapi --profile profile.json -o openapi.json` or
+   validate with `ucp-schema validate --profile`. Because `ucp-schema` resolves
+   all UCP-specific annotations and capability extensions into standard JSON
+   Schema 2020-12, you can validate incoming payloads in memory on every request
+   using [`jsonschema`](https://python-jsonschema.readthedocs.io/) (installed
    separately from `ucp-sdk` via `pip install "jsonschema[format-nongpl]"` to
    enable `uri` and `date-time` format validation via MIT-licensed validators
    without pulling in GPL dependencies) or OpenAPI ASGI middleware before
