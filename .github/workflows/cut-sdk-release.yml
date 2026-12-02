@@ -136,10 +136,9 @@ jobs:
           git ls-remote --exit-code --tags origin "refs/tags/v${NEW_VERSION}" >/dev/null || prep_tag_rc=$?
           [ "$prep_tag_rc" -eq 2 ] || { echo "::error::Tag v${NEW_VERSION} already exists or remote check failed (rc=${prep_tag_rc})"; exit 1; }
 
-          UCP_SCHEMA_VERSION="2.0.0"
-          if [ -f ucp-lock.json ]; then
-            UCP_SCHEMA_VERSION="$(jq -er '.ucp_schema_version // "2.0.0" | select(type == "string" and test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))' ucp-lock.json)"
-          fi
+          [ -f ucp-lock.json ] || { echo "::error::ucp-lock.json is missing"; exit 1; }
+          UCP_SCHEMA_VERSION="$(jq -er '.ucp_schema_version | select(type == "string" and test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))' ucp-lock.json)" \
+            || { echo "::error::Invalid ucp_schema_version in ucp-lock.json"; exit 1; }
           printf 'release_branch=%s\nnew_version=%s\nucp_schema_version=%s\n' \
             "$RELEASE_BRANCH" "$NEW_VERSION" "$UCP_SCHEMA_VERSION" >> "$GITHUB_OUTPUT"
 
@@ -218,7 +217,7 @@ jobs:
             [ "$(git rev-parse HEAD)" = "$(git rev-parse "origin/${RELEASE_BRANCH}")" ] \
               || { echo "::error::origin/${RELEASE_BRANCH} changed during run"; exit 1; }
           else
-            git add -- pyproject.toml ucp-lock.json src/ucp_sdk/models/schemas
+            git add -- pyproject.toml ucp-lock.json src/ucp_sdk/openapi.json src/ucp_sdk/models/schemas
             ! git diff --cached --quiet || { echo "::error::Expected changes for v${NEW_VERSION}, but staged diff is empty"; exit 1; }
             git commit -m "chore(release): v${NEW_VERSION}"
             git push "https://x-access-token:${GH_TOKEN}@github.com/${REPOSITORY}.git" "HEAD:refs/heads/${RELEASE_BRANCH}"

@@ -26,10 +26,6 @@ from typing import Annotated, Any, Literal
 from pydantic import AnyUrl, AwareDatetime, BaseModel, ConfigDict, Field
 from typing_extensions import TypeAliasType
 
-UCPSchemaTypes = TypeAliasType(
-    "UCPSchemaTypes", Annotated[Any, Field(..., title="UCP Schema Types")]
-)
-
 
 class ActionsDeviceDataCollectionConfig(BaseModel):
     model_config = ConfigDict(
@@ -288,6 +284,60 @@ CheckoutMandate = TypeAliasType(
 """
 SD-JWT+kb credential in `ap2.checkout_mandate`. Proving user authorization for the checkout. Contains the full checkout including `ap2.merchant_authorization`.
 """
+
+
+class ConsentSegmentCompleteRequest(BaseModel):
+    """
+    Request payload to complete a ConsentSegment. A buyer's consent decision for a specific refinement of a parent purpose (e.g., email marketing under the marketing purpose). Overrides the parent's `granted` value for this scope. Segments do not nest further.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    granted: bool
+    """
+    Whether consent has been granted for this segment. Overrides the parent purpose's `granted` value for this specific scope.
+    """
+    source: Literal["business", "platform"]
+    """
+    Identifies the party that asserted the current `granted` value for this segment. `business` means the value reflects the business's default policy; `platform` means the value reflects an explicit buyer decision captured by the platform.
+    """
+
+
+class ConsentSegmentCreateRequest(BaseModel):
+    """
+    Request payload to create a new ConsentSegment. A buyer's consent decision for a specific refinement of a parent purpose (e.g., email marketing under the marketing purpose). Overrides the parent's `granted` value for this scope. Segments do not nest further.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    granted: bool
+    """
+    Whether consent has been granted for this segment. Overrides the parent purpose's `granted` value for this specific scope.
+    """
+    source: Literal["business", "platform"]
+    """
+    Identifies the party that asserted the current `granted` value for this segment. `business` means the value reflects the business's default policy; `platform` means the value reflects an explicit buyer decision captured by the platform.
+    """
+
+
+class ConsentSegmentUpdateRequest(BaseModel):
+    """
+    Request payload to update an existing ConsentSegment. A buyer's consent decision for a specific refinement of a parent purpose (e.g., email marketing under the marketing purpose). Overrides the parent's `granted` value for this scope. Segments do not nest further.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    granted: bool
+    """
+    Whether consent has been granted for this segment. Overrides the parent purpose's `granted` value for this specific scope.
+    """
+    source: Literal["business", "platform"]
+    """
+    Identifies the party that asserted the current `granted` value for this segment. `business` means the value reflects the business's default policy; `platform` means the value reflects an explicit buyer decision captured by the platform.
+    """
 
 
 class ConstraintTarget(BaseModel):
@@ -3586,6 +3636,74 @@ class Ap2(Ap2WithMerchantAuthorization, Ap2WithCheckoutMandate):
     )
 
 
+class ConsentPurposeCompleteRequest(BaseModel):
+    """
+    Request payload to complete a ConsentPurpose. A buyer's consent decision for a purpose (e.g., marketing, analytics). Carries the current binary state, its source (business default or platform-captured buyer decision), human-readable context, and optional refinements scoping the decision to specific channels, vendors, or programs.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    granted: bool
+    """
+    Whether consent has been granted for this purpose. The `source` field identifies who asserted this state (business default or platform-captured buyer preference).
+    """
+    source: Literal["business", "platform"]
+    """
+    Identifies the party that asserted the current `granted` value. `business` means the value reflects the business's default policy; `platform` means the value reflects an explicit buyer decision captured by the platform.
+    """
+    segments: dict[ReverseDomainName, ConsentSegmentCompleteRequest] | None = (
+        None
+    )
+    """
+    Optional refinements scoping this purpose to specific channels, vendors, or programs. Keys are reverse-DNS identifiers. UCP currently defines two well-known segment identifiers under `dev.ucp.consent.marketing`: `dev.ucp.consent.marketing.email`, `dev.ucp.consent.marketing.sms`. Other segments follow vendor or merchant reverse-DNS conventions.
+    """
+
+
+class ConsentPurposeCreateRequest(BaseModel):
+    """
+    Request payload to create a new ConsentPurpose. A buyer's consent decision for a purpose (e.g., marketing, analytics). Carries the current binary state, its source (business default or platform-captured buyer decision), human-readable context, and optional refinements scoping the decision to specific channels, vendors, or programs.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    granted: bool
+    """
+    Whether consent has been granted for this purpose. The `source` field identifies who asserted this state (business default or platform-captured buyer preference).
+    """
+    source: Literal["business", "platform"]
+    """
+    Identifies the party that asserted the current `granted` value. `business` means the value reflects the business's default policy; `platform` means the value reflects an explicit buyer decision captured by the platform.
+    """
+    segments: dict[ReverseDomainName, ConsentSegmentCreateRequest] | None = None
+    """
+    Optional refinements scoping this purpose to specific channels, vendors, or programs. Keys are reverse-DNS identifiers. UCP currently defines two well-known segment identifiers under `dev.ucp.consent.marketing`: `dev.ucp.consent.marketing.email`, `dev.ucp.consent.marketing.sms`. Other segments follow vendor or merchant reverse-DNS conventions.
+    """
+
+
+class ConsentPurposeUpdateRequest(BaseModel):
+    """
+    Request payload to update an existing ConsentPurpose. A buyer's consent decision for a purpose (e.g., marketing, analytics). Carries the current binary state, its source (business default or platform-captured buyer decision), human-readable context, and optional refinements scoping the decision to specific channels, vendors, or programs.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    granted: bool
+    """
+    Whether consent has been granted for this purpose. The `source` field identifies who asserted this state (business default or platform-captured buyer preference).
+    """
+    source: Literal["business", "platform"]
+    """
+    Identifies the party that asserted the current `granted` value. `business` means the value reflects the business's default policy; `platform` means the value reflects an explicit buyer decision captured by the platform.
+    """
+    segments: dict[ReverseDomainName, ConsentSegmentUpdateRequest] | None = None
+    """
+    Optional refinements scoping this purpose to specific channels, vendors, or programs. Keys are reverse-DNS identifiers. UCP currently defines two well-known segment identifiers under `dev.ucp.consent.marketing`: `dev.ucp.consent.marketing.email`, `dev.ucp.consent.marketing.sms`. Other segments follow vendor or merchant reverse-DNS conventions.
+    """
+
+
 class ConsentSegment(BaseModel):
     """
     A buyer's consent decision for a specific refinement of a parent purpose (e.g., email marketing under the marketing purpose). Overrides the parent's `granted` value for this scope. Segments do not nest further.
@@ -3610,6 +3728,18 @@ class ConsentSegment(BaseModel):
     """
     Optional segment-specific links (e.g., channel terms or privacy disclosures).
     """
+
+
+ConsentUpdateRequest = TypeAliasType(
+    "ConsentUpdateRequest",
+    Annotated[
+        dict[ReverseDomainName, ConsentPurposeUpdateRequest],
+        Field(..., title="ConsentUpdateRequest"),
+    ],
+)
+"""
+Request payload to update an existing Consent. Per-purpose consent. Keys are reverse-DNS purpose identifiers. UCP defines four well-known purposes: `dev.ucp.consent.marketing`, `dev.ucp.consent.analytics`, `dev.ucp.consent.preferences`, `dev.ucp.consent.sale_or_sharing`. Vendors and merchants may define additional purposes under their own reverse-DNS namespace.
+"""
 
 
 class ConstraintExpression(BaseModel):
@@ -5637,6 +5767,61 @@ class AvailablePaymentInstrument(BaseModel):
     """
 
 
+class BuyerUpdateRequest(BaseModel):
+    """
+    Request payload to update an existing Buyer.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    first_name: str | None = None
+    """
+    First name of the buyer.
+    """
+    last_name: str | None = None
+    """
+    Last name of the buyer.
+    """
+    email: str | None = None
+    """
+    Email of the buyer.
+    """
+    phone_number: str | None = None
+    """
+    E.164 standard.
+    """
+    consent: ConsentUpdateRequest | None = None
+    """
+    Per-purpose consent decisions and business-advertised consent options.
+    """
+
+
+class CartUpdateRequest(BaseModel):
+    """
+    Request payload to update an existing Cart. Shopping cart with estimated pricing before checkout. Lightweight pre-purchase exploration with no payment info or complex status states.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    line_items: list[LineItemUpdateRequest]
+    """
+    Cart line items. Same structure as checkout. Full replacement on update.
+    """
+    context: Context | None = None
+    """
+    Buyer signals for localization (country, region, postal_code). Merchant uses for pricing, availability, currency. Falls back to geo-IP if omitted.
+    """
+    signals: Signals | None = None
+    attribution: Attribution | None = None
+    buyer: BuyerUpdateRequest | None = None
+    """
+    Buyer with consent tracking.
+    """
+    discounts: DiscountsObjectUpdateRequest | None = None
+
+
 class CatalogFulfillment(BaseModel):
     """
     How a catalog variant can be fulfilled. Mirrors checkout `fulfillment`.
@@ -5714,6 +5899,60 @@ class CatalogSearchRequest(BaseModel):
     attribution: Attribution | None = None
     filters: FulfillmentSearchFilters | None = None
     pagination: PaginationRequest | None = None
+
+
+class CheckoutUpdateRequest(BaseModel):
+    """
+    Request payload to update an existing Checkout. Base checkout schema. Extensions compose onto this using allOf.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    line_items: list[LineItemUpdateRequest]
+    """
+    List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses.
+    """
+    buyer: BuyerUpdateRequest | None = None
+    """
+    Buyer with consent tracking.
+    """
+    context: Context | None = None
+    signals: Signals | None = None
+    attribution: Attribution | None = None
+    payment: PaymentUpdateRequest | None = None
+    """
+    Payment details with available and selected payment terms.
+    """
+    discounts: DiscountsObjectUpdateRequest | None = None
+    fulfillment: FulfillmentUpdateRequest | None = None
+    """
+    Fulfillment details.
+    """
+
+
+ConsentCompleteRequest = TypeAliasType(
+    "ConsentCompleteRequest",
+    Annotated[
+        dict[ReverseDomainName, ConsentPurposeCompleteRequest],
+        Field(..., title="ConsentCompleteRequest"),
+    ],
+)
+"""
+Request payload to complete a Consent. Per-purpose consent. Keys are reverse-DNS purpose identifiers. UCP defines four well-known purposes: `dev.ucp.consent.marketing`, `dev.ucp.consent.analytics`, `dev.ucp.consent.preferences`, `dev.ucp.consent.sale_or_sharing`. Vendors and merchants may define additional purposes under their own reverse-DNS namespace.
+"""
+
+
+ConsentCreateRequest = TypeAliasType(
+    "ConsentCreateRequest",
+    Annotated[
+        dict[ReverseDomainName, ConsentPurposeCreateRequest],
+        Field(..., title="ConsentCreateRequest"),
+    ],
+)
+"""
+Request payload to create a new Consent. Per-purpose consent. Keys are reverse-DNS purpose identifiers. UCP defines four well-known purposes: `dev.ucp.consent.marketing`, `dev.ucp.consent.analytics`, `dev.ucp.consent.preferences`, `dev.ucp.consent.sale_or_sharing`. Vendors and merchants may define additional purposes under their own reverse-DNS namespace.
+"""
 
 
 class ConsentPurpose(BaseModel):
@@ -6942,6 +7181,192 @@ class AskResponse(BaseModel):
     """
 
 
+class BuyerCompleteRequest(BaseModel):
+    """
+    Request payload to complete a Buyer.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    first_name: str | None = None
+    """
+    First name of the buyer.
+    """
+    last_name: str | None = None
+    """
+    Last name of the buyer.
+    """
+    email: str | None = None
+    """
+    Email of the buyer.
+    """
+    phone_number: str | None = None
+    """
+    E.164 standard.
+    """
+    consent: ConsentCompleteRequest | None = None
+    """
+    Per-purpose consent decisions and business-advertised consent options.
+    """
+
+
+class BuyerCreateRequest(BaseModel):
+    """
+    Request payload to create a new Buyer.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    first_name: str | None = None
+    """
+    First name of the buyer.
+    """
+    last_name: str | None = None
+    """
+    Last name of the buyer.
+    """
+    email: str | None = None
+    """
+    Email of the buyer.
+    """
+    phone_number: str | None = None
+    """
+    E.164 standard.
+    """
+    consent: ConsentCreateRequest | None = None
+    """
+    Per-purpose consent decisions and business-advertised consent options.
+    """
+
+
+class CartCreateRequest(BaseModel):
+    """
+    Request payload to create a new Cart. Shopping cart with estimated pricing before checkout. Lightweight pre-purchase exploration with no payment info or complex status states.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    line_items: list[LineItemCreateRequest]
+    """
+    Cart line items. Same structure as checkout. Full replacement on update.
+    """
+    context: Context | None = None
+    """
+    Buyer signals for localization (country, region, postal_code). Merchant uses for pricing, availability, currency. Falls back to geo-IP if omitted.
+    """
+    signals: Signals | None = None
+    attribution: Attribution | None = None
+    buyer: BuyerCreateRequest | None = None
+    """
+    Buyer with consent tracking.
+    """
+    discounts: DiscountsObjectCreateRequest | None = None
+
+
+class CheckoutCompleteRequest(BaseModel):
+    """
+    Request payload to complete a Checkout. Base checkout schema. Extensions compose onto this using allOf.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    buyer: BuyerCompleteRequest | None = None
+    """
+    Buyer with consent tracking.
+    """
+    signals: Signals | None = None
+    attribution: Attribution | None = None
+    payment: PaymentCompleteRequest
+    """
+    Payment details with available and selected payment terms.
+    """
+    ap2: Ap2WithCheckoutMandateCompleteRequest | None = None
+
+
+class CheckoutCreateRequestLineItems(BaseModel):
+    """
+    Request payload to create a new Checkout. Base checkout schema. Extensions compose onto this using allOf.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    line_items: list[LineItemCreateRequest]
+    """
+    List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses.
+    """
+    cart_id: str | None = None
+    """
+    Cart ID for checkout initialization. The Business MUST reject requests using it without negotiated Cart support. Cart contents take precedence over overlapping checkout fields; line_items may be omitted or empty.
+    """
+    buyer: BuyerCreateRequest | None = None
+    """
+    Buyer with consent tracking.
+    """
+    context: Context | None = None
+    signals: Signals | None = None
+    attribution: Attribution | None = None
+    payment: PaymentCreateRequest | None = None
+    """
+    Payment details with available and selected payment terms.
+    """
+    discounts: DiscountsObjectCreateRequest | None = None
+    fulfillment: FulfillmentCreateRequest | None = None
+    """
+    Fulfillment details.
+    """
+
+
+class CheckoutCreateRequestCartId(BaseModel):
+    """
+    Request payload to create a new Checkout. Base checkout schema. Extensions compose onto this using allOf.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    line_items: list[LineItemCreateRequest] | None = None
+    """
+    List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses.
+    """
+    cart_id: str
+    """
+    Cart ID for checkout initialization. The Business MUST reject requests using it without negotiated Cart support. Cart contents take precedence over overlapping checkout fields; line_items may be omitted or empty.
+    """
+    buyer: BuyerCreateRequest | None = None
+    """
+    Buyer with consent tracking.
+    """
+    context: Context | None = None
+    signals: Signals | None = None
+    attribution: Attribution | None = None
+    payment: PaymentCreateRequest | None = None
+    """
+    Payment details with available and selected payment terms.
+    """
+    discounts: DiscountsObjectCreateRequest | None = None
+    fulfillment: FulfillmentCreateRequest | None = None
+    """
+    Fulfillment details.
+    """
+
+
+CheckoutCreateRequest = TypeAliasType(
+    "CheckoutCreateRequest",
+    Annotated[
+        CheckoutCreateRequestLineItems | CheckoutCreateRequestCartId,
+        Field(..., title="CheckoutCreateRequest"),
+    ],
+)
+"""
+Request payload to create a new Checkout. Base checkout schema. Extensions compose onto this using allOf.
+"""
+
+
 Consent = TypeAliasType(
     "Consent",
     Annotated[
@@ -8039,56 +8464,6 @@ class Cart(BaseModel):
     discounts: DiscountsObject | None = None
 
 
-class CartCreateRequest(BaseModel):
-    """
-    Request payload to create a new Cart. Shopping cart with estimated pricing before checkout. Lightweight pre-purchase exploration with no payment info or complex status states.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    line_items: list[LineItemCreateRequest]
-    """
-    Cart line items. Same structure as checkout. Full replacement on update.
-    """
-    context: Context | None = None
-    """
-    Buyer signals for localization (country, region, postal_code). Merchant uses for pricing, availability, currency. Falls back to geo-IP if omitted.
-    """
-    signals: Signals | None = None
-    attribution: Attribution | None = None
-    buyer: Buyer | None = None
-    """
-    Buyer with consent tracking.
-    """
-    discounts: DiscountsObjectCreateRequest | None = None
-
-
-class CartUpdateRequest(BaseModel):
-    """
-    Request payload to update an existing Cart. Shopping cart with estimated pricing before checkout. Lightweight pre-purchase exploration with no payment info or complex status states.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    line_items: list[LineItemUpdateRequest]
-    """
-    Cart line items. Same structure as checkout. Full replacement on update.
-    """
-    context: Context | None = None
-    """
-    Buyer signals for localization (country, region, postal_code). Merchant uses for pricing, availability, currency. Falls back to geo-IP if omitted.
-    """
-    signals: Signals | None = None
-    attribution: Attribution | None = None
-    buyer: Buyer | None = None
-    """
-    Buyer with consent tracking.
-    """
-    discounts: DiscountsObjectUpdateRequest | None = None
-
-
 class CatalogGetProductResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -8160,137 +8535,6 @@ class CatalogSearchResponse(BaseModel):
     Policies (e.g., return/refund terms) that apply to the products in these search results. `applies_to` targets are relative to the response root; when absent or empty, refer to the URLs in `links[]`.
     """
     loyalty: Loyalty | None = None
-
-
-class CheckoutCompleteRequest(BaseModel):
-    """
-    Request payload to complete a Checkout. Base checkout schema. Extensions compose onto this using allOf.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    buyer: Buyer | None = None
-    """
-    Buyer with consent tracking.
-    """
-    signals: Signals | None = None
-    attribution: Attribution | None = None
-    payment: PaymentCompleteRequest
-    """
-    Payment details with available and selected payment terms.
-    """
-    ap2: Ap2WithCheckoutMandateCompleteRequest | None = None
-
-
-class CheckoutCreateRequestLineItems(BaseModel):
-    """
-    Request payload to create a new Checkout. Base checkout schema. Extensions compose onto this using allOf.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    line_items: list[LineItemCreateRequest]
-    """
-    List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses.
-    """
-    cart_id: str | None = None
-    """
-    Cart ID for checkout initialization. The Business MUST reject requests using it without negotiated Cart support. Cart contents take precedence over overlapping checkout fields; line_items may be omitted or empty.
-    """
-    buyer: Buyer | None = None
-    """
-    Buyer with consent tracking.
-    """
-    context: Context | None = None
-    signals: Signals | None = None
-    attribution: Attribution | None = None
-    payment: PaymentCreateRequest | None = None
-    """
-    Payment details with available and selected payment terms.
-    """
-    discounts: DiscountsObjectCreateRequest | None = None
-    fulfillment: FulfillmentCreateRequest | None = None
-    """
-    Fulfillment details.
-    """
-
-
-class CheckoutCreateRequestCartId(BaseModel):
-    """
-    Request payload to create a new Checkout. Base checkout schema. Extensions compose onto this using allOf.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    line_items: list[LineItemCreateRequest] | None = None
-    """
-    List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses.
-    """
-    cart_id: str
-    """
-    Cart ID for checkout initialization. The Business MUST reject requests using it without negotiated Cart support. Cart contents take precedence over overlapping checkout fields; line_items may be omitted or empty.
-    """
-    buyer: Buyer | None = None
-    """
-    Buyer with consent tracking.
-    """
-    context: Context | None = None
-    signals: Signals | None = None
-    attribution: Attribution | None = None
-    payment: PaymentCreateRequest | None = None
-    """
-    Payment details with available and selected payment terms.
-    """
-    discounts: DiscountsObjectCreateRequest | None = None
-    fulfillment: FulfillmentCreateRequest | None = None
-    """
-    Fulfillment details.
-    """
-
-
-CheckoutCreateRequest = TypeAliasType(
-    "CheckoutCreateRequest",
-    Annotated[
-        CheckoutCreateRequestLineItems | CheckoutCreateRequestCartId,
-        Field(..., title="CheckoutCreateRequest"),
-    ],
-)
-"""
-Request payload to create a new Checkout. Base checkout schema. Extensions compose onto this using allOf.
-"""
-
-
-class CheckoutUpdateRequest(BaseModel):
-    """
-    Request payload to update an existing Checkout. Base checkout schema. Extensions compose onto this using allOf.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    line_items: list[LineItemUpdateRequest]
-    """
-    List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses.
-    """
-    buyer: Buyer | None = None
-    """
-    Buyer with consent tracking.
-    """
-    context: Context | None = None
-    signals: Signals | None = None
-    attribution: Attribution | None = None
-    payment: PaymentUpdateRequest | None = None
-    """
-    Payment details with available and selected payment terms.
-    """
-    discounts: DiscountsObjectUpdateRequest | None = None
-    fulfillment: FulfillmentUpdateRequest | None = None
-    """
-    Fulfillment details.
-    """
 
 
 FulfillmentDestination = TypeAliasType(
