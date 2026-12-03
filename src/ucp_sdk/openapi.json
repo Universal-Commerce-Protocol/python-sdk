@@ -1957,7 +1957,8 @@
             "$ref": "#/components/schemas/Instance"
           }
         },
-        "type": "object"
+        "type": "object",
+        "minProperties": 1
       },
       "Adjustment": {
         "required": [
@@ -2559,7 +2560,7 @@
           "schema": {
             "type": "string",
             "format": "uri",
-            "description": "URL to JSON Schema defining this entity's structure and payloads."
+            "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
             "type": "string",
@@ -2609,7 +2610,7 @@
           "schema": {
             "type": "string",
             "format": "uri",
-            "description": "URL to JSON Schema defining this entity's structure and payloads."
+            "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
             "type": "string",
@@ -2660,7 +2661,7 @@
           "schema": {
             "type": "string",
             "format": "uri",
-            "description": "URL to JSON Schema defining this entity's structure and payloads."
+            "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
             "type": "string",
@@ -2709,7 +2710,7 @@
           "schema": {
             "type": "string",
             "format": "uri",
-            "description": "URL to JSON Schema defining this entity's structure and payloads."
+            "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
             "type": "string",
@@ -5013,7 +5014,7 @@
           "schema": {
             "type": "string",
             "format": "uri",
-            "description": "URL to JSON Schema defining this entity's structure and payloads."
+            "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
             "type": "string",
@@ -5197,7 +5198,7 @@
           "schema": {
             "type": "string",
             "format": "uri",
-            "description": "URL to JSON Schema defining this entity's structure and payloads."
+            "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
             "type": "string",
@@ -5246,7 +5247,7 @@
           "schema": {
             "type": "string",
             "format": "uri",
-            "description": "URL to JSON Schema defining this entity's structure and payloads."
+            "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
             "type": "string",
@@ -5372,7 +5373,7 @@
           "schema": {
             "type": "string",
             "format": "uri",
-            "description": "URL to JSON Schema defining this entity's structure and payloads."
+            "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
             "type": "string",
@@ -6261,7 +6262,7 @@
           "schema": {
             "type": "string",
             "format": "uri",
-            "description": "URL to JSON Schema defining this entity's structure and payloads."
+            "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
             "type": "string",
@@ -6622,7 +6623,7 @@
           "schema": {
             "type": "string",
             "format": "uri",
-            "description": "URL to JSON Schema defining this entity's structure and payloads."
+            "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
             "type": "string",
@@ -6702,7 +6703,7 @@
           "schema": {
             "type": "string",
             "format": "uri",
-            "description": "URL to JSON Schema defining this entity's structure and payloads."
+            "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
             "type": "string",
@@ -9565,7 +9566,7 @@
           "schema": {
             "type": "string",
             "format": "uri",
-            "description": "URL to JSON Schema defining this entity's structure and payloads."
+            "description": "URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes."
           },
           "id": {
             "type": "string",
@@ -9608,7 +9609,7 @@
           "schema": {
             "type": "string",
             "format": "uri",
-            "description": "URL to JSON Schema defining this entity's structure and payloads."
+            "description": "URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes."
           },
           "id": {
             "type": "string",
@@ -9653,7 +9654,7 @@
           "schema": {
             "type": "string",
             "format": "uri",
-            "description": "URL to JSON Schema defining this entity's structure and payloads."
+            "description": "URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes."
           },
           "id": {
             "type": "string",
@@ -9696,7 +9697,7 @@
           "schema": {
             "type": "string",
             "format": "uri",
-            "description": "URL to JSON Schema defining this entity's structure and payloads."
+            "description": "URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes."
           },
           "id": {
             "type": "string",
@@ -9829,7 +9830,7 @@
           "schema": {
             "type": "string",
             "format": "uri",
-            "description": "URL to JSON Schema defining this entity's structure and payloads."
+            "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
             "type": "string",
@@ -9931,7 +9932,7 @@
           "schema": {
             "type": "string",
             "format": "uri",
-            "description": "URL to JSON Schema defining this entity's structure and payloads."
+            "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
             "type": "string",
@@ -10002,7 +10003,7 @@
           "schema": {
             "type": "string",
             "format": "uri",
-            "description": "URL to JSON Schema defining this entity's structure and payloads."
+            "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
             "type": "string",
@@ -10051,7 +10052,7 @@
           "schema": {
             "type": "string",
             "format": "uri",
-            "description": "URL to JSON Schema defining this entity's structure and payloads."
+            "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
             "type": "string",
@@ -12417,7 +12418,7 @@
           "schema": {
             "type": "string",
             "format": "uri",
-            "description": "URL to JSON Schema defining this entity's structure and payloads."
+            "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
           },
           "id": {
             "type": "string",
@@ -12470,7 +12471,7 @@
               "schema": {
                 "type": "string",
                 "format": "uri",
-                "description": "URL to JSON Schema defining this entity's structure and payloads."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12516,7 +12517,7 @@
               "schema": {
                 "type": "string",
                 "format": "uri",
-                "description": "URL to JSON Schema defining this entity's structure and payloads."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12562,7 +12563,7 @@
               "schema": {
                 "type": "string",
                 "format": "uri",
-                "description": "URL to JSON Schema defining this entity's structure and payloads."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12607,7 +12608,7 @@
               "schema": {
                 "type": "string",
                 "format": "uri",
-                "description": "URL to JSON Schema defining this entity's structure and payloads."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12659,7 +12660,7 @@
               "schema": {
                 "type": "string",
                 "format": "uri",
-                "description": "URL to JSON Schema defining this entity's structure and payloads."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12706,7 +12707,7 @@
               "schema": {
                 "type": "string",
                 "format": "uri",
-                "description": "URL to JSON Schema defining this entity's structure and payloads."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12752,7 +12753,7 @@
               "schema": {
                 "type": "string",
                 "format": "uri",
-                "description": "URL to JSON Schema defining this entity's structure and payloads."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12799,7 +12800,7 @@
               "schema": {
                 "type": "string",
                 "format": "uri",
-                "description": "URL to JSON Schema defining this entity's structure and payloads."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12850,7 +12851,7 @@
               "schema": {
                 "type": "string",
                 "format": "uri",
-                "description": "URL to JSON Schema defining this entity's structure and payloads."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12895,7 +12896,7 @@
               "schema": {
                 "type": "string",
                 "format": "uri",
-                "description": "URL to JSON Schema defining this entity's structure and payloads."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12940,7 +12941,7 @@
               "schema": {
                 "type": "string",
                 "format": "uri",
-                "description": "URL to JSON Schema defining this entity's structure and payloads."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12985,7 +12986,7 @@
               "schema": {
                 "type": "string",
                 "format": "uri",
-                "description": "URL to JSON Schema defining this entity's structure and payloads."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -13901,7 +13902,7 @@
           "schema": {
             "type": "string",
             "format": "uri",
-            "description": "URL to JSON Schema defining this entity's structure and payloads."
+            "description": "URL to the machine-readable definition for this entity."
           },
           "id": {
             "type": "string",

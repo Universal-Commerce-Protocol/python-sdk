@@ -3486,7 +3486,7 @@ class CapabilityBase(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
     id: str | None = None
     """
@@ -3520,7 +3520,7 @@ class CapabilityBusinessSchema(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
     id: str | None = None
     """
@@ -3554,7 +3554,7 @@ class CapabilityPlatformSchema(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
     id: str | None = None
     """
@@ -3588,7 +3588,7 @@ class CapabilityResponseSchema(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
     id: str | None = None
     """
@@ -4128,7 +4128,7 @@ class FeedPlatformSchema(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
     id: str | None = None
     """
@@ -4162,7 +4162,7 @@ class FeedResponseSchema(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
     id: str | None = None
     """
@@ -4196,7 +4196,7 @@ class FulfillmentBusinessSchema(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
     id: str | None = None
     """
@@ -4302,7 +4302,7 @@ class FulfillmentPlatformSchema(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
     id: str | None = None
     """
@@ -4379,7 +4379,7 @@ class IdentityLinkingPlatformSchema(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
     id: str | None = None
     """
@@ -5006,7 +5006,7 @@ class PaymentSplitPaymentsBusinessSchema(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
     id: str | None = None
     """
@@ -5069,7 +5069,7 @@ class PermalinkPlatformSchema(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
     id: str | None = None
     """
@@ -5103,7 +5103,7 @@ class PermalinkResponseSchema(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
     id: str | None = None
     """
@@ -5294,7 +5294,7 @@ class ServiceBase(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5332,7 +5332,7 @@ class ServiceBusinessSchemaRest(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5370,7 +5370,7 @@ class ServiceBusinessSchemaMcp(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5408,7 +5408,7 @@ class ServiceBusinessSchemaA2a(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5446,7 +5446,7 @@ class ServiceBusinessSchemaEmbedded(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5499,7 +5499,7 @@ class ServicePlatformSchemaRest(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5537,7 +5537,7 @@ class ServicePlatformSchemaMcp(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5575,7 +5575,7 @@ class ServicePlatformSchemaA2a(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5613,7 +5613,7 @@ class ServicePlatformSchemaEmbedded(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5666,7 +5666,7 @@ class ServiceResponseSchemaRest(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5704,7 +5704,7 @@ class ServiceResponseSchemaMcp(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5742,7 +5742,7 @@ class ServiceResponseSchemaA2a(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5780,7 +5780,7 @@ class ServiceResponseSchemaEmbedded(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5863,7 +5863,7 @@ class UcpEntity(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity.
     """
     id: str | None = None
     """
@@ -6186,7 +6186,7 @@ class FeedBusinessSchema(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
     id: str | None = None
     """
@@ -6278,7 +6278,7 @@ class IdentityLinkingBusinessSchema(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
     id: str | None = None
     """
@@ -6419,7 +6419,7 @@ class PaymentHandlerBase(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
     """
     id: str
     """
@@ -6455,7 +6455,7 @@ class PaymentHandlerBusinessSchema(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
     """
     id: str
     """
@@ -6491,7 +6491,7 @@ class PaymentHandlerPlatformSchema(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
     """
     id: str
     """
@@ -6527,7 +6527,7 @@ class PaymentHandlerResponseSchema(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
     """
     id: str
     """
@@ -6563,7 +6563,7 @@ class PermalinkBusinessSchema(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to JSON Schema defining this entity's structure and payloads.
+    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
     id: str | None = None
     """
