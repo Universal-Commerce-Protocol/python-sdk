@@ -1058,9 +1058,14 @@ class LockfileAndVersionContractTest(unittest.TestCase):
             )
             self.assertNotEqual(proc.returncode, 0, msg=f"args={bad_args}")
 
+        base_env = {
+            k: v
+            for k, v in os.environ.items()
+            if k not in {"UCP_SCHEMA_VERSION", "UCP_SKIP_VERSION_CHECK"}
+        }
         bad_bin = subprocess.run(
             [sys.executable, str(script), "--from-lock"],
-            env={**os.environ, "UCP_SCHEMA_BIN": "/nonexistent/ucp-schema"},
+            env={**base_env, "UCP_SCHEMA_BIN": "/nonexistent/ucp-schema"},
             capture_output=True,
             text=True,
         )
@@ -1076,7 +1081,7 @@ class LockfileAndVersionContractTest(unittest.TestCase):
             old_bin.chmod(0o755)
             old_res = subprocess.run(
                 [sys.executable, str(script), "--from-lock"],
-                env={**os.environ, "UCP_SCHEMA_BIN": str(old_bin)},
+                env={**base_env, "UCP_SCHEMA_BIN": str(old_bin)},
                 capture_output=True,
                 text=True,
             )
@@ -1106,7 +1111,7 @@ class LockfileAndVersionContractTest(unittest.TestCase):
             legacy_res = subprocess.run(
                 [sys.executable, str(script), "--spec-dir", str(rel_spec)],
                 cwd=sub_cwd,
-                env={**os.environ, "UCP_SCHEMA_BIN": str(new_bin)},
+                env={**base_env, "UCP_SCHEMA_BIN": str(new_bin)},
                 capture_output=True,
                 text=True,
             )
