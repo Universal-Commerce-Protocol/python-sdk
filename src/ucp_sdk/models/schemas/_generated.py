@@ -671,10 +671,7 @@ Absolute HTTPS URL from which a Platform fetches the feed list. The operator of 
 """
 
 
-Extends7 = TypeAliasType("Extends7", Extends4)
-
-
-class File(BaseModel):
+class FeedFile(BaseModel):
     """
     One file in a snapshot. Encoded per the manifest's `format`.
     """
@@ -690,6 +687,9 @@ class File(BaseModel):
     """
     RFC 9530 `Content-Digest` dictionary value for the file's bytes as served, e.g. `sha-256=:BASE64:`. Same syntax UCP uses for `Content-Digest` in signing. Optional but recommended for immutable file URLs; required for mutable ones. A Platform MUST verify provided digests, including cached bytes, before treating the snapshot as complete; an unverifiable or mismatched digest leaves it incomplete. It is not a signature and does not establish who published the file.
     """
+
+
+Extends7 = TypeAliasType("Extends7", Extends4)
 
 
 class FulfillmentAvailableMethod(BaseModel):
@@ -760,10 +760,6 @@ class FulfillmentDestinationFilter(BaseModel):
     """
     A reference to the destination (e.g. store, pickup location, saved address).
     """
-
-
-class FulfillmentDetailProductOption(DetailProductOption):
-    pass
 
 
 class FulfillmentEventLineItem(ExpectationLineItem):
@@ -844,20 +840,6 @@ class FulfillmentGroupUpdateRequest(BaseModel):
     """
 
 
-class FulfillmentLookupVariantBarcode(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    type: str
-    """
-    Barcode standard. Well-known values: UPC, EAN, ISBN, GTIN, JAN.
-    """
-    value: str
-    """
-    Barcode value.
-    """
-
-
 class FulfillmentMethodCreateRequestBase(BaseModel):
     """
     Request payload to create a new FulfillmentMethod. A fulfillment method with destinations and groups.
@@ -932,7 +914,27 @@ class FulfillmentOptionBase(BaseModel):
     """
 
 
-class FulfillmentVariantBarcode(FulfillmentLookupVariantBarcode):
+class FulfillmentPurchaseOptionsDetailProductOption(DetailProductOption):
+    pass
+
+
+class FulfillmentPurchaseOptionsLookupVariantBarcode(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    type: str
+    """
+    Barcode standard. Well-known values: UPC, EAN, ISBN, GTIN, JAN.
+    """
+    value: str
+    """
+    Barcode value.
+    """
+
+
+class FulfillmentPurchaseOptionsVariantBarcode(
+    FulfillmentPurchaseOptionsLookupVariantBarcode
+):
     pass
 
 
@@ -1341,7 +1343,7 @@ class LookupLocationInput(BaseModel):
     """
 
 
-class LookupVariantBarcode(FulfillmentLookupVariantBarcode):
+class LookupVariantBarcode(FulfillmentPurchaseOptionsLookupVariantBarcode):
     pass
 
 
@@ -2072,9 +2074,9 @@ class PlatformFulfillmentConfig(BaseModel):
     """
 
 
-class PolicyReturnPoliciesItemBase(BaseModel):
+class PolicyBase(BaseModel):
     """
-    A `policies[]` entry; validates against `return_policy` when `type` is `dev.ucp.shopping.policy.return`.
+    A durable business rule about the items in a response — return/refund terms, warranty, and the like — at the time of purchase. Every policy carries a `type` (an open reverse-DNS vocabulary) and a `description` so a platform can present it without understanding its type-specific fields; type-specific fields (gated by `type`) add structured context for platforms that model that type. Policies are reference data; the obligation to display a term to the buyer is carried by a `messages[]` warning whose `code` equals the policy `type` — see the Policies section of the specification.
     """
 
     model_config = ConfigDict(
@@ -2235,68 +2237,6 @@ class ProviderBase(BaseModel):
     type: str
     """
     Provider mechanism discriminator. 'oauth2' for OAuth 2.0 / OIDC authorization servers. Additional values MAY be defined by future versions; the value is an open string, not a closed enum, so unrecognized types remain valid and are filtered at runtime.
-    """
-
-
-class PurchaseOptionsDetailProductOption(DetailProductOption):
-    pass
-
-
-class PurchaseOptionsLookupVariantBarcode(FulfillmentLookupVariantBarcode):
-    pass
-
-
-class PurchaseOptionsLookupVariantSeller(LookupVariantSeller):
-    """
-    Optional seller context for this variant.
-    """
-
-
-class PurchaseOptionsPoliciesItemBase(BaseModel):
-    """
-    A `policies[]` entry; validates against `subscription_policy` when `type` is `dev.ucp.shopping.policy.subscription`.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    type: str = Field(
-        ...,
-        examples=[
-            "dev.ucp.shopping.checkout",
-            "dev.ucp.common.identity_linking",
-            "com.example.loyalty_gold",
-            "com.example-shop.checkout",
-            "com.2example.cart",
-            "uk.co.example-shop.checkout",
-            "xn--p1ai.example.checkout",
-        ],
-        pattern="^[a-z](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9_-]*[a-z0-9_])?)+$",
-    )
-    """
-    Policy type discriminator. Open reverse-DNS vocabulary. See specification documentation for the registry of well-known policy types. Businesses MAY define custom types in their own domain (e.g., `com.example.policy.price_match`). Platforms MUST tolerate unknown values.
-    """
-    description: Description
-    """
-    Human-readable policy summary in one or more formats (plain, markdown, html). Required on every policy so a platform can present it without understanding any type-specific fields. This is not the buyer-facing disclosure — display is compelled by a `messages[]` warning (see the Policies section).
-    """
-    applies_to: list[str] | None = None
-    """
-    RFC 9535 JSONPath expressions identifying the nodes this policy applies to, relative to the embedding response root (e.g., `$.line_items[0]` in cart/checkout, `$.products[2]` in catalog). Each target covers the node it names and everything nested under it, so a target on a product also covers its variants. A singular query (RFC 9535 Section 2.3.5.1; name and index selectors only) names a single node; filters, wildcards, and slices match a set. When omitted, the policy applies to the entire response. When policies of the same `type` contest a node, the narrowest target wins and overrides the rest. See the Policies section for how specificity resolves.
-    """
-    url: AnyUrl | None = None
-    """
-    Optional link to the full policy document.
-    """
-
-
-class PurchaseOptionsVariantBarcode(FulfillmentLookupVariantBarcode):
-    pass
-
-
-class PurchaseOptionsVariantSeller(LookupVariantSeller):
-    """
-    Optional seller context for this variant.
     """
 
 
@@ -2801,7 +2741,18 @@ class SubscriptionPolicy(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    type: Literal["dev.ucp.shopping.policy.subscription"]
+    type: Literal["dev.ucp.shopping.policy.subscription"] = Field(
+        ...,
+        examples=[
+            "dev.ucp.shopping.checkout",
+            "dev.ucp.common.identity_linking",
+            "com.example.loyalty_gold",
+            "com.example-shop.checkout",
+            "com.2example.cart",
+            "uk.co.example-shop.checkout",
+            "xn--p1ai.example.checkout",
+        ],
+    )
     """
     Policy discriminator for subscription terms.
     """
@@ -3068,7 +3019,7 @@ A Value Constraint containing `enum`, `const`, or both.
 """
 
 
-class VariantBarcode(FulfillmentLookupVariantBarcode):
+class VariantBarcode(FulfillmentPurchaseOptionsLookupVariantBarcode):
     pass
 
 
@@ -4212,12 +4163,6 @@ class FulfillmentBusinessSchema(BaseModel):
     """
 
 
-class FulfillmentLookupVariantSeller(LookupVariantSeller):
-    """
-    Optional seller context for this variant.
-    """
-
-
 FulfillmentMethodCreateRequest = TypeAliasType(
     "FulfillmentMethodCreateRequest",
     Annotated[
@@ -4318,6 +4263,18 @@ class FulfillmentPlatformSchema(BaseModel):
     """
 
 
+class FulfillmentPurchaseOptionsLookupVariantSeller(LookupVariantSeller):
+    """
+    Optional seller context for this variant.
+    """
+
+
+class FulfillmentPurchaseOptionsVariantSeller(LookupVariantSeller):
+    """
+    Optional seller context for this variant.
+    """
+
+
 class FulfillmentSearchFilters(BaseModel):
     """
     Catalog filters extended with a fulfillment destination filter and a method-type filter.
@@ -4352,12 +4309,6 @@ class FulfillmentUpdateRequest(BaseModel):
     methods: list[FulfillmentMethodUpdateRequest] | None = None
     """
     Fulfillment methods for cart items.
-    """
-
-
-class FulfillmentVariantSeller(LookupVariantSeller):
-    """
-    Optional seller context for this variant.
     """
 
 
@@ -5119,50 +5070,12 @@ class PermalinkResponseSchema(BaseModel):
     """
 
 
-class Policy(BaseModel):
-    """
-    A durable business rule about the items in a response — return/refund terms, warranty, and the like — at the time of purchase. Every policy carries a `type` (an open reverse-DNS vocabulary) and a `description` so a platform can present it without understanding its type-specific fields; type-specific fields (gated by `type`) add structured context for platforms that model that type. Policies are reference data; the obligation to display a term to the buyer is carried by a `messages[]` warning whose `code` equals the policy `type` — see the Policies section of the specification.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    type: ReverseDomainName
-    """
-    Policy type discriminator. Open reverse-DNS vocabulary. See specification documentation for the registry of well-known policy types. Businesses MAY define custom types in their own domain (e.g., `com.example.policy.price_match`). Platforms MUST tolerate unknown values.
-    """
-    description: Description
-    """
-    Human-readable policy summary in one or more formats (plain, markdown, html). Required on every policy so a platform can present it without understanding any type-specific fields. This is not the buyer-facing disclosure — display is compelled by a `messages[]` warning (see the Policies section).
-    """
-    applies_to: list[str] | None = None
-    """
-    RFC 9535 JSONPath expressions identifying the nodes this policy applies to, relative to the embedding response root (e.g., `$.line_items[0]` in cart/checkout, `$.products[2]` in catalog). Each target covers the node it names and everything nested under it, so a target on a product also covers its variants. A singular query (RFC 9535 Section 2.3.5.1; name and index selectors only) names a single node; filters, wildcards, and slices match a set. When omitted, the policy applies to the entire response. When policies of the same `type` contest a node, the narrowest target wins and overrides the rest. See the Policies section for how specificity resolves.
-    """
-    url: AnyUrl | None = None
-    """
-    Optional link to the full policy document.
-    """
-
-
 Provider = TypeAliasType(
     "Provider",
     Annotated[Oauth2Provider | ProviderBase, Field(..., title="Provider")],
 )
 """
 A trusted identity provider for delegated authentication, keyed by the 'type' discriminator. 'oauth2' denotes an OAuth 2.0 / OIDC authorization server. Future versions MAY define additional types (e.g. wallet attestation) as non-breaking extensions; platforms MUST treat entries whose 'type' they do not support as filtered out (see Provider Selection).
-"""
-
-
-PurchaseOptionsPoliciesItem = TypeAliasType(
-    "PurchaseOptionsPoliciesItem",
-    Annotated[
-        SubscriptionPolicy | PurchaseOptionsPoliciesItemBase,
-        Field(..., title="PurchaseOptionsPoliciesItem"),
-    ],
-)
-"""
-A `policies[]` entry; validates against `subscription_policy` when `type` is `dev.ucp.shopping.policy.subscription`.
 """
 
 
@@ -5246,7 +5159,18 @@ class ReturnPolicy(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    type: Literal["dev.ucp.shopping.policy.return"]
+    type: Literal["dev.ucp.shopping.policy.return"] = Field(
+        ...,
+        examples=[
+            "dev.ucp.shopping.checkout",
+            "dev.ucp.common.identity_linking",
+            "com.example.loyalty_gold",
+            "com.example-shop.checkout",
+            "com.2example.cart",
+            "uk.co.example-shop.checkout",
+            "xn--p1ai.example.checkout",
+        ],
+    )
     """
     Policy type discriminator. Open reverse-DNS vocabulary. See specification documentation for the registry of well-known policy types. Businesses MAY define custom types in their own domain (e.g., `com.example.policy.price_match`). Platforms MUST tolerate unknown values.
     """
@@ -6579,15 +6503,15 @@ class PermalinkBusinessSchema(BaseModel):
     """
 
 
-PolicyReturnPoliciesItem = TypeAliasType(
-    "PolicyReturnPoliciesItem",
+Policy = TypeAliasType(
+    "Policy",
     Annotated[
-        ReturnPolicy | PolicyReturnPoliciesItemBase,
-        Field(..., title="PolicyReturnPoliciesItem"),
+        ReturnPolicy | SubscriptionPolicy | PolicyBase,
+        Field(..., title="Policy"),
     ],
 )
 """
-A `policies[]` entry; validates against `return_policy` when `type` is `dev.ucp.shopping.policy.return`.
+A durable business rule about the items in a response — return/refund terms, warranty, and the like — at the time of purchase. Every policy carries a `type` (an open reverse-DNS vocabulary) and a `description` so a platform can present it without understanding its type-specific fields; type-specific fields (gated by `type`) add structured context for platforms that model that type. Policies are reference data; the obligation to display a term to the buyer is carried by a `messages[]` warning whose `code` equals the policy `type` — see the Policies section of the specification.
 """
 
 
@@ -6618,194 +6542,6 @@ class PurchaseOption(BaseModel):
     schedules: list[SubscriptionSchedule] | None = Field(None, min_length=1)
     """
     The recurring orders that follow the current purchase, as consecutive schedules in the order they take effect. Present only on an option that results in recurring orders; binding once selected on a cart or checkout line.
-    """
-
-
-class PurchaseOptionsLookupVariant(BaseModel):
-    """
-    A lookup variant (carrying input correlation) carrying purchase options.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    id: str
-    """
-    Global ID (GID) uniquely identifying this variant. Used as item.id in checkout.
-    """
-    sku: str | None = None
-    """
-    Business-assigned identifier for inventory and fulfillment.
-    """
-    barcodes: list[PurchaseOptionsLookupVariantBarcode] | None = None
-    """
-    Industry-standard product identifiers for cross-reference and correlation.
-    """
-    handle: str | None = None
-    """
-    URL-safe variant handle/slug.
-    """
-    title: str
-    """
-    Variant display title (e.g., 'Blue / Large').
-    """
-    description: Description
-    """
-    Variant description in one or more formats.
-    """
-    url: AnyUrl | None = None
-    """
-    Canonical variant page URL.
-    """
-    categories: list[Category] | None = None
-    """
-    Variant categories with optional taxonomy identifiers.
-    """
-    price: Price
-    """
-    Current selling price. Price is the amount per one whole `quantity_unit.unit` (for example, per lb or per hour); when `quantity_unit` is absent, it is per `each`. Line total is `price × quantity × 10^-scale`, computed and rounded once by the Business; `totals` remain authoritative.
-    """
-    quantity_unit: QuantityUnit | None = None
-    """
-    Sale basis this variant's `quantity` is denominated in. The default sale basis is `each`, whose machine identity is (`C62`, 0); `C62` is the UN/CEFACT Rec20 code for one/each. An absent catalog descriptor encodes that default. An `increment` advertises the ordering granularity in steps (for example, `scale` 2 with `increment` 25 sells in 0.25-unit multiples).
-    """
-    list_price: Price | None = None
-    """
-    Reference price for comparison display, typically shown as a strikethrough next to `price`, and denominated like `price`. It is not charged and is never part of `totals`; the gap against `price` is a comparison, not a discount. The Business chooses what it is measured against (for example, the price typically charged over a preceding period, or the manufacturer's suggested retail price); what is permitted varies by jurisdiction. `list_price.currency` MUST equal `price.currency`.
-    """
-    unit_price: UnitPrice | None = None
-    """
-    Price per standard unit of measurement, for shelf-style comparison display. MAY be omitted when unit pricing does not apply.
-    """
-    availability: Availability | None = None
-    """
-    Variant availability for purchase.
-    """
-    options: list[SelectedOption] | None = None
-    """
-    Option values that define this variant (e.g., Color: Blue, Size: Large).
-    """
-    media: list[Media] | None = None
-    """
-    Variant media (images, videos, 3D models). First item is the featured media for listings.
-    """
-    rating: Rating | None = None
-    """
-    Variant rating.
-    """
-    tags: list[str] | None = None
-    """
-    Variant tags for categorization and search.
-    """
-    metadata: dict[str, Any] | None = None
-    """
-    Business-defined custom data extending the standard variant model.
-    """
-    seller: PurchaseOptionsLookupVariantSeller | None = Field(
-        None, title="PurchaseOptionsLookupVariantSeller"
-    )
-    """
-    Optional seller context for this variant.
-    """
-    inputs: list[InputCorrelation] = Field(..., min_length=1)
-    """
-    Which request identifiers resolved to this variant, and how. Each entry maps a request ID to its match type.
-    """
-    purchase_options: list[PurchaseOption] | None = Field(None, min_length=1)
-    """
-    The ways this variant can be bought, in the Business's order of preference. The first is the default, and the variant's `price` is its `price`. Absent when the variant is bought the ordinary way.
-    """
-
-
-class PurchaseOptionsVariant(BaseModel):
-    """
-    A catalog variant carrying purchase options.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    id: str
-    """
-    Global ID (GID) uniquely identifying this variant. Used as item.id in checkout.
-    """
-    sku: str | None = None
-    """
-    Business-assigned identifier for inventory and fulfillment.
-    """
-    barcodes: list[PurchaseOptionsVariantBarcode] | None = None
-    """
-    Industry-standard product identifiers for cross-reference and correlation.
-    """
-    handle: str | None = None
-    """
-    URL-safe variant handle/slug.
-    """
-    title: str
-    """
-    Variant display title (e.g., 'Blue / Large').
-    """
-    description: Description
-    """
-    Variant description in one or more formats.
-    """
-    url: AnyUrl | None = None
-    """
-    Canonical variant page URL.
-    """
-    categories: list[Category] | None = None
-    """
-    Variant categories with optional taxonomy identifiers.
-    """
-    price: Price
-    """
-    Current selling price. Price is the amount per one whole `quantity_unit.unit` (for example, per lb or per hour); when `quantity_unit` is absent, it is per `each`. Line total is `price × quantity × 10^-scale`, computed and rounded once by the Business; `totals` remain authoritative.
-    """
-    quantity_unit: QuantityUnit | None = None
-    """
-    Sale basis this variant's `quantity` is denominated in. The default sale basis is `each`, whose machine identity is (`C62`, 0); `C62` is the UN/CEFACT Rec20 code for one/each. An absent catalog descriptor encodes that default. An `increment` advertises the ordering granularity in steps (for example, `scale` 2 with `increment` 25 sells in 0.25-unit multiples).
-    """
-    list_price: Price | None = None
-    """
-    Reference price for comparison display, typically shown as a strikethrough next to `price`, and denominated like `price`. It is not charged and is never part of `totals`; the gap against `price` is a comparison, not a discount. The Business chooses what it is measured against (for example, the price typically charged over a preceding period, or the manufacturer's suggested retail price); what is permitted varies by jurisdiction. `list_price.currency` MUST equal `price.currency`.
-    """
-    unit_price: UnitPrice | None = None
-    """
-    Price per standard unit of measurement, for shelf-style comparison display. MAY be omitted when unit pricing does not apply.
-    """
-    availability: Availability | None = None
-    """
-    Variant availability for purchase.
-    """
-    options: list[SelectedOption] | None = None
-    """
-    Option values that define this variant (e.g., Color: Blue, Size: Large).
-    """
-    media: list[Media] | None = None
-    """
-    Variant media (images, videos, 3D models). First item is the featured media for listings.
-    """
-    rating: Rating | None = None
-    """
-    Variant rating.
-    """
-    tags: list[str] | None = None
-    """
-    Variant tags for categorization and search.
-    """
-    metadata: dict[str, Any] | None = None
-    """
-    Business-defined custom data extending the standard variant model.
-    """
-    seller: PurchaseOptionsVariantSeller | None = Field(
-        None, title="PurchaseOptionsVariantSeller"
-    )
-    """
-    Optional seller context for this variant.
-    """
-    purchase_options: list[PurchaseOption] | None = Field(None, min_length=1)
-    """
-    The ways this variant can be bought, in the Business's order of preference. The first is the default, and the variant's `price` is its `price`. Absent when the variant is bought the ordinary way.
     """
 
 
@@ -7547,7 +7283,7 @@ class CatalogFeedManifest(BaseModel):
     """
     Time after which the Business no longer guarantees that the manifest and its files remain retrievable. Retention, not validity: a snapshot does not become wrong at `expires_at`; it may become unavailable.
     """
-    files: list[File] = Field(..., min_length=1)
+    files: list[FeedFile] = Field(..., min_length=1)
     """
     Flat list of the files that together make up this snapshot; a single file is a one-element list. All files are mutually consistent as of `generated_at`, and the Business publishes every file before publishing the manifest that references it. A Platform that cannot retrieve every file does not treat the snapshot as complete.
     """
@@ -7831,7 +7567,7 @@ class FeedManifest(BaseModel):
     """
     Time after which the Business no longer guarantees that the manifest and its files remain retrievable. Retention, not validity: a snapshot does not become wrong at `expires_at`; it may become unavailable.
     """
-    files: list[File] = Field(..., min_length=1)
+    files: list[FeedFile] = Field(..., min_length=1)
     """
     Flat list of the files that together make up this snapshot; a single file is a one-element list. All files are mutually consistent as of `generated_at`, and the Business publishes every file before publishing the manifest that references it. A Platform that cannot retrieve every file does not treat the snapshot as complete.
     """
@@ -7845,9 +7581,9 @@ class FeedManifest(BaseModel):
     """
 
 
-class FulfillmentLookupVariant(BaseModel):
+class FulfillmentPurchaseOptionsLookupVariant(BaseModel):
     """
-    A lookup variant (carrying input correlation) enriched with fulfillment.
+    Variant with required correlation metadata for lookup responses.
     """
 
     model_config = ConfigDict(
@@ -7861,7 +7597,7 @@ class FulfillmentLookupVariant(BaseModel):
     """
     Business-assigned identifier for inventory and fulfillment.
     """
-    barcodes: list[FulfillmentLookupVariantBarcode] | None = None
+    barcodes: list[FulfillmentPurchaseOptionsLookupVariantBarcode] | None = None
     """
     Industry-standard product identifiers for cross-reference and correlation.
     """
@@ -7925,8 +7661,8 @@ class FulfillmentLookupVariant(BaseModel):
     """
     Business-defined custom data extending the standard variant model.
     """
-    seller: FulfillmentLookupVariantSeller | None = Field(
-        None, title="FulfillmentLookupVariantSeller"
+    seller: FulfillmentPurchaseOptionsLookupVariantSeller | None = Field(
+        None, title="FulfillmentPurchaseOptionsLookupVariantSeller"
     )
     """
     Optional seller context for this variant.
@@ -7936,11 +7672,15 @@ class FulfillmentLookupVariant(BaseModel):
     Which request identifiers resolved to this variant, and how. Each entry maps a request ID to its match type.
     """
     fulfillment: CatalogFulfillment | None = None
-
-
-class FulfillmentVariant(BaseModel):
+    purchase_options: list[PurchaseOption] | None = Field(None, min_length=1)
     """
-    A catalog variant with fulfillment.
+    The ways this variant can be bought, in the Business's order of preference. The first is the default, and the variant's `price` is its `price`. Absent when the variant is bought the ordinary way.
+    """
+
+
+class FulfillmentPurchaseOptionsVariant(BaseModel):
+    """
+    A purchasable variant of a product with specific option selections.
     """
 
     model_config = ConfigDict(
@@ -7954,7 +7694,7 @@ class FulfillmentVariant(BaseModel):
     """
     Business-assigned identifier for inventory and fulfillment.
     """
-    barcodes: list[FulfillmentVariantBarcode] | None = None
+    barcodes: list[FulfillmentPurchaseOptionsVariantBarcode] | None = None
     """
     Industry-standard product identifiers for cross-reference and correlation.
     """
@@ -8018,13 +7758,17 @@ class FulfillmentVariant(BaseModel):
     """
     Business-defined custom data extending the standard variant model.
     """
-    seller: FulfillmentVariantSeller | None = Field(
-        None, title="FulfillmentVariantSeller"
+    seller: FulfillmentPurchaseOptionsVariantSeller | None = Field(
+        None, title="FulfillmentPurchaseOptionsVariantSeller"
     )
     """
     Optional seller context for this variant.
     """
     fulfillment: CatalogFulfillment | None = None
+    purchase_options: list[PurchaseOption] | None = Field(None, min_length=1)
+    """
+    The ways this variant can be bought, in the Business's order of preference. The first is the default, and the variant's `price` is its `price`. Absent when the variant is bought the ordinary way.
+    """
 
 
 class LineItem(BaseModel):
@@ -8548,214 +8292,6 @@ class ProfilePlatformSchema(BaseModel):
     """
 
 
-class PurchaseOptionsDetailProduct(BaseModel):
-    """
-    A get_product detail product whose variants carry purchase options. Used by get_product.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    id: str
-    """
-    Global ID (GID) uniquely identifying this product.
-    """
-    handle: str | None = None
-    """
-    URL-safe slug for SEO-friendly URLs (e.g., 'blue-runner-pro'). Use id for stable API references.
-    """
-    title: str
-    """
-    Product title.
-    """
-    description: Description
-    """
-    Product description in one or more formats.
-    """
-    url: AnyUrl | None = None
-    """
-    Canonical product page URL.
-    """
-    categories: list[Category] | None = None
-    """
-    Product categories with optional taxonomy identifiers.
-    """
-    price_range: PriceRange
-    """
-    Price range across all variants.
-    """
-    list_price_range: PriceRange | None = None
-    """
-    Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`.
-    """
-    media: list[Media] | None = None
-    """
-    Product media (images, videos, 3D models). First item is the featured media for listings.
-    """
-    options: list[PurchaseOptionsDetailProductOption] | None = None
-    """
-    Product options with availability signals relative to the effective selections.
-    """
-    variants: list[PurchaseOptionsVariant] = Field(..., min_length=1)
-    """
-    Purchasable variants of this product. First item is the featured variant for listings.
-    """
-    rating: Rating | None = None
-    """
-    Aggregate product rating.
-    """
-    tags: list[str] | None = None
-    """
-    Product tags for categorization and search.
-    """
-    metadata: dict[str, Any] | None = None
-    """
-    Business-defined custom data extending the standard product model.
-    """
-    selected: list[SelectedOption] | None = None
-    """
-    Effective option selections that anchor the featured variant and availability signals. Required when the product has configurable options; may be empty or omitted for products with no option axes.
-    """
-
-
-class PurchaseOptionsLookupProduct(BaseModel):
-    """
-    A lookup product whose variants carry purchase options, preserving input correlation. Used by lookup.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    id: str
-    """
-    Global ID (GID) uniquely identifying this product.
-    """
-    handle: str | None = None
-    """
-    URL-safe slug for SEO-friendly URLs (e.g., 'blue-runner-pro'). Use id for stable API references.
-    """
-    title: str
-    """
-    Product title.
-    """
-    description: Description
-    """
-    Product description in one or more formats.
-    """
-    url: AnyUrl | None = None
-    """
-    Canonical product page URL.
-    """
-    categories: list[Category] | None = None
-    """
-    Product categories with optional taxonomy identifiers.
-    """
-    price_range: PriceRange
-    """
-    Price range across all variants.
-    """
-    list_price_range: PriceRange | None = None
-    """
-    Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`.
-    """
-    media: list[Media] | None = None
-    """
-    Product media (images, videos, 3D models). First item is the featured media for listings.
-    """
-    options: list[ProductOption] | None = None
-    """
-    Product options (Size, Color, etc.).
-    """
-    variants: list[PurchaseOptionsLookupVariant] = Field(..., min_length=1)
-    """
-    Purchasable variants of this product. First item is the featured variant for listings.
-    """
-    rating: Rating | None = None
-    """
-    Aggregate product rating.
-    """
-    tags: list[str] | None = None
-    """
-    Product tags for categorization and search.
-    """
-    metadata: dict[str, Any] | None = None
-    """
-    Business-defined custom data extending the standard product model.
-    """
-
-
-class PurchaseOptionsProduct(BaseModel):
-    """
-    A catalog product whose variants carry purchase options. Used by search.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    id: str
-    """
-    Global ID (GID) uniquely identifying this product.
-    """
-    handle: str | None = None
-    """
-    URL-safe slug for SEO-friendly URLs (e.g., 'blue-runner-pro'). Use id for stable API references.
-    """
-    title: str
-    """
-    Product title.
-    """
-    description: Description
-    """
-    Product description in one or more formats.
-    """
-    url: AnyUrl | None = None
-    """
-    Canonical product page URL.
-    """
-    categories: list[Category] | None = None
-    """
-    Product categories with optional taxonomy identifiers.
-    """
-    price_range: PriceRange
-    """
-    Price range across all variants.
-    """
-    list_price_range: PriceRange | None = None
-    """
-    Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`.
-    """
-    media: list[Media] | None = None
-    """
-    Product media (images, videos, 3D models). First item is the featured media for listings.
-    """
-    options: list[ProductOption] | None = None
-    """
-    Product options (Size, Color, etc.).
-    """
-    variants: list[PurchaseOptionsVariant] = Field(..., min_length=1)
-    """
-    Purchasable variants of this product. First item is the featured variant for listings.
-    """
-    rating: Rating | None = None
-    """
-    Aggregate product rating.
-    """
-    tags: list[str] | None = None
-    """
-    Product tags for categorization and search.
-    """
-    metadata: dict[str, Any] | None = None
-    """
-    Business-defined custom data extending the standard product model.
-    """
-
-
-Record = TypeAliasType("Record", Annotated[Product, Field(..., title="Record")])
-"""
-Catalog Product with nested Variants.
-"""
-
-
 class Buyer(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -8829,7 +8365,7 @@ class Cart(BaseModel):
     """
     Optional merchant links (policies, FAQs).
     """
-    policies: list[PurchaseOptionsPoliciesItem] | None = None
+    policies: list[Policy] | None = None
     """
     Policies (e.g., return/refund terms) that apply to the items in this cart. `applies_to` targets are relative to the response root; when absent or empty, refer to the URLs in `links[]`.
     """
@@ -8845,77 +8381,13 @@ class Cart(BaseModel):
     discounts: DiscountsObject | None = None
 
 
-class CatalogGetProductResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    ucp: ResponseCatalogSchema
-    product: PurchaseOptionsDetailProduct
-    """
-    The requested product with full detail. Singular — this is a single-resource operation.
-    """
-    actions: Actions | None = None
-    """
-    Outstanding extension-defined Actions for this product response.
-    """
-    messages: list[Message] | None = None
-    """
-    Warnings or informational messages about the product (e.g., price recently changed, limited availability).
-    """
-    policies: list[PurchaseOptionsPoliciesItem] | None = None
-    """
-    Policies (e.g., return/refund terms) that apply to this product. `applies_to` targets are relative to the response root; when absent or empty, refer to the URLs in `links[]`.
-    """
-    loyalty: Loyalty | None = None
-
-
-class CatalogLookupResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    ucp: ResponseCatalogSchema
-    products: list[PurchaseOptionsLookupProduct]
-    """
-    Products matching the requested identifiers. May contain fewer items if some identifiers not found, or more if identifiers match multiple products.
-    """
-    actions: Actions | None = None
-    """
-    Outstanding extension-defined Actions for this catalog lookup response.
-    """
-    messages: list[Message] | None = None
-    """
-    Errors, warnings, or informational messages about the requested items.
-    """
-    policies: list[PurchaseOptionsPoliciesItem] | None = None
-    """
-    Policies (e.g., return/refund terms) that apply to the products in this response. `applies_to` targets are relative to the response root; when absent or empty, refer to the URLs in `links[]`.
-    """
-    loyalty: Loyalty | None = None
-
-
-class CatalogSearchResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    ucp: ResponseCatalogSchema
-    products: list[PurchaseOptionsProduct]
-    """
-    Products matching the search criteria.
-    """
-    pagination: PaginationResponse | None = None
-    actions: Actions | None = None
-    """
-    Outstanding extension-defined Actions for this catalog search response.
-    """
-    messages: list[Message] | None = None
-    """
-    Errors, warnings, or informational messages about the search results.
-    """
-    policies: list[PurchaseOptionsPoliciesItem] | None = None
-    """
-    Policies (e.g., return/refund terms) that apply to the products in these search results. `applies_to` targets are relative to the response root; when absent or empty, refer to the URLs in `links[]`.
-    """
-    loyalty: Loyalty | None = None
+CatalogFeedRecord = TypeAliasType(
+    "CatalogFeedRecord",
+    Annotated[Product, Field(..., title="CatalogFeedRecord")],
+)
+"""
+Catalog Product with nested Variants.
+"""
 
 
 FulfillmentDestination = TypeAliasType(
@@ -8928,142 +8400,6 @@ FulfillmentDestination = TypeAliasType(
 """
 A destination for fulfillment.
 """
-
-
-class FulfillmentDetailProduct(BaseModel):
-    """
-    A get_product detail product (carrying selected/options availability signals) whose variants are fulfillment-enriched. Used by get_product.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    id: str
-    """
-    Global ID (GID) uniquely identifying this product.
-    """
-    handle: str | None = None
-    """
-    URL-safe slug for SEO-friendly URLs (e.g., 'blue-runner-pro'). Use id for stable API references.
-    """
-    title: str
-    """
-    Product title.
-    """
-    description: Description
-    """
-    Product description in one or more formats.
-    """
-    url: AnyUrl | None = None
-    """
-    Canonical product page URL.
-    """
-    categories: list[Category] | None = None
-    """
-    Product categories with optional taxonomy identifiers.
-    """
-    price_range: PriceRange
-    """
-    Price range across all variants.
-    """
-    list_price_range: PriceRange | None = None
-    """
-    Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`.
-    """
-    media: list[Media] | None = None
-    """
-    Product media (images, videos, 3D models). First item is the featured media for listings.
-    """
-    options: list[FulfillmentDetailProductOption] | None = None
-    """
-    Product options with availability signals relative to the effective selections.
-    """
-    variants: list[FulfillmentVariant] = Field(..., min_length=1)
-    """
-    Purchasable variants of this product. First item is the featured variant for listings.
-    """
-    rating: Rating | None = None
-    """
-    Aggregate product rating.
-    """
-    tags: list[str] | None = None
-    """
-    Product tags for categorization and search.
-    """
-    metadata: dict[str, Any] | None = None
-    """
-    Business-defined custom data extending the standard product model.
-    """
-    selected: list[SelectedOption] | None = None
-    """
-    Effective option selections that anchor the featured variant and availability signals. Required when the product has configurable options; may be empty or omitted for products with no option axes.
-    """
-
-
-class FulfillmentLookupProduct(BaseModel):
-    """
-    A lookup product whose variants are fulfillment-enriched, preserving input correlation. Used by lookup.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    id: str
-    """
-    Global ID (GID) uniquely identifying this product.
-    """
-    handle: str | None = None
-    """
-    URL-safe slug for SEO-friendly URLs (e.g., 'blue-runner-pro'). Use id for stable API references.
-    """
-    title: str
-    """
-    Product title.
-    """
-    description: Description
-    """
-    Product description in one or more formats.
-    """
-    url: AnyUrl | None = None
-    """
-    Canonical product page URL.
-    """
-    categories: list[Category] | None = None
-    """
-    Product categories with optional taxonomy identifiers.
-    """
-    price_range: PriceRange
-    """
-    Price range across all variants.
-    """
-    list_price_range: PriceRange | None = None
-    """
-    Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`.
-    """
-    media: list[Media] | None = None
-    """
-    Product media (images, videos, 3D models). First item is the featured media for listings.
-    """
-    options: list[ProductOption] | None = None
-    """
-    Product options (Size, Color, etc.).
-    """
-    variants: list[FulfillmentLookupVariant] = Field(..., min_length=1)
-    """
-    Purchasable variants of this product. First item is the featured variant for listings.
-    """
-    rating: Rating | None = None
-    """
-    Aggregate product rating.
-    """
-    tags: list[str] | None = None
-    """
-    Product tags for categorization and search.
-    """
-    metadata: dict[str, Any] | None = None
-    """
-    Business-defined custom data extending the standard product model.
-    """
 
 
 class FulfillmentMethodBase(BaseModel):
@@ -9100,9 +8436,79 @@ class FulfillmentMethodBase(BaseModel):
     """
 
 
-class FulfillmentProduct(BaseModel):
+class FulfillmentPurchaseOptionsDetailProduct(BaseModel):
     """
-    A catalog product whose variants are fulfillment-enriched. Used by search.
+    A product in a get_product response, extended with effective selections and availability signals on option values.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    id: str
+    """
+    Global ID (GID) uniquely identifying this product.
+    """
+    handle: str | None = None
+    """
+    URL-safe slug for SEO-friendly URLs (e.g., 'blue-runner-pro'). Use id for stable API references.
+    """
+    title: str
+    """
+    Product title.
+    """
+    description: Description
+    """
+    Product description in one or more formats.
+    """
+    url: AnyUrl | None = None
+    """
+    Canonical product page URL.
+    """
+    categories: list[Category] | None = None
+    """
+    Product categories with optional taxonomy identifiers.
+    """
+    price_range: PriceRange
+    """
+    Price range across all variants.
+    """
+    list_price_range: PriceRange | None = None
+    """
+    Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`.
+    """
+    media: list[Media] | None = None
+    """
+    Product media (images, videos, 3D models). First item is the featured media for listings.
+    """
+    options: list[FulfillmentPurchaseOptionsDetailProductOption] | None = None
+    """
+    Product options with availability signals relative to the effective selections.
+    """
+    variants: list[FulfillmentPurchaseOptionsVariant] = Field(..., min_length=1)
+    """
+    Purchasable variants of this product. First item is the featured variant for listings.
+    """
+    rating: Rating | None = None
+    """
+    Aggregate product rating.
+    """
+    tags: list[str] | None = None
+    """
+    Product tags for categorization and search.
+    """
+    metadata: dict[str, Any] | None = None
+    """
+    Business-defined custom data extending the standard product model.
+    """
+    selected: list[SelectedOption] | None = None
+    """
+    Effective option selections that anchor the featured variant and availability signals. Required when the product has configurable options; may be empty or omitted for products with no option axes.
+    """
+
+
+class FulfillmentPurchaseOptionsLookupProduct(BaseModel):
+    """
+    A product in the catalog with variants and options.
     """
 
     model_config = ConfigDict(
@@ -9148,7 +8554,75 @@ class FulfillmentProduct(BaseModel):
     """
     Product options (Size, Color, etc.).
     """
-    variants: list[FulfillmentVariant] = Field(..., min_length=1)
+    variants: list[FulfillmentPurchaseOptionsLookupVariant] = Field(
+        ..., min_length=1
+    )
+    """
+    Purchasable variants of this product. First item is the featured variant for listings.
+    """
+    rating: Rating | None = None
+    """
+    Aggregate product rating.
+    """
+    tags: list[str] | None = None
+    """
+    Product tags for categorization and search.
+    """
+    metadata: dict[str, Any] | None = None
+    """
+    Business-defined custom data extending the standard product model.
+    """
+
+
+class FulfillmentPurchaseOptionsProduct(BaseModel):
+    """
+    A product in the catalog with variants and options.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    id: str
+    """
+    Global ID (GID) uniquely identifying this product.
+    """
+    handle: str | None = None
+    """
+    URL-safe slug for SEO-friendly URLs (e.g., 'blue-runner-pro'). Use id for stable API references.
+    """
+    title: str
+    """
+    Product title.
+    """
+    description: Description
+    """
+    Product description in one or more formats.
+    """
+    url: AnyUrl | None = None
+    """
+    Canonical product page URL.
+    """
+    categories: list[Category] | None = None
+    """
+    Product categories with optional taxonomy identifiers.
+    """
+    price_range: PriceRange
+    """
+    Price range across all variants.
+    """
+    list_price_range: PriceRange | None = None
+    """
+    Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`.
+    """
+    media: list[Media] | None = None
+    """
+    Product media (images, videos, 3D models). First item is the featured media for listings.
+    """
+    options: list[ProductOption] | None = None
+    """
+    Product options (Size, Color, etc.).
+    """
+    variants: list[FulfillmentPurchaseOptionsVariant] = Field(..., min_length=1)
     """
     Purchasable variants of this product. First item is the featured variant for listings.
     """
@@ -9226,7 +8700,7 @@ class Order(BaseModel):
     """
     Different totals for the order.
     """
-    policies: list[PurchaseOptionsPoliciesItem] | None = None
+    policies: list[Policy] | None = None
     """
     Snapshot of the policies that applied to the items at checkout, captured on the order as a durable record. `applies_to` targets are relative to the response root.
     """
@@ -9242,6 +8716,79 @@ class Order(BaseModel):
     """
     Payment details for the Order, including the accepted payment term.
     """
+
+
+class CatalogGetProductResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    ucp: ResponseCatalogSchema
+    product: FulfillmentPurchaseOptionsDetailProduct
+    """
+    The requested product with full detail. Singular — this is a single-resource operation.
+    """
+    actions: Actions | None = None
+    """
+    Outstanding extension-defined Actions for this product response.
+    """
+    messages: list[Message] | None = None
+    """
+    Warnings or informational messages about the product (e.g., price recently changed, limited availability).
+    """
+    policies: list[Policy] | None = None
+    """
+    Policies (e.g., return/refund terms) that apply to this product. `applies_to` targets are relative to the response root; when absent or empty, refer to the URLs in `links[]`.
+    """
+    loyalty: Loyalty | None = None
+
+
+class CatalogLookupResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    ucp: ResponseCatalogSchema
+    products: list[FulfillmentPurchaseOptionsLookupProduct]
+    """
+    Products matching the requested identifiers. May contain fewer items if some identifiers not found, or more if identifiers match multiple products.
+    """
+    actions: Actions | None = None
+    """
+    Outstanding extension-defined Actions for this catalog lookup response.
+    """
+    messages: list[Message] | None = None
+    """
+    Errors, warnings, or informational messages about the requested items.
+    """
+    policies: list[Policy] | None = None
+    """
+    Policies (e.g., return/refund terms) that apply to the products in this response. `applies_to` targets are relative to the response root; when absent or empty, refer to the URLs in `links[]`.
+    """
+    loyalty: Loyalty | None = None
+
+
+class CatalogSearchResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    ucp: ResponseCatalogSchema
+    products: list[FulfillmentPurchaseOptionsProduct]
+    """
+    Products matching the search criteria.
+    """
+    pagination: PaginationResponse | None = None
+    actions: Actions | None = None
+    """
+    Outstanding extension-defined Actions for this catalog search response.
+    """
+    messages: list[Message] | None = None
+    """
+    Errors, warnings, or informational messages about the search results.
+    """
+    policies: list[Policy] | None = None
+    """
+    Policies (e.g., return/refund terms) that apply to the products in these search results. `applies_to` targets are relative to the response root; when absent or empty, refer to the URLs in `links[]`.
+    """
+    loyalty: Loyalty | None = None
 
 
 FulfillmentMethod = TypeAliasType(
@@ -9329,7 +8876,7 @@ class Checkout(BaseModel):
     """
     Links to be displayed by the platform (Privacy Policy, TOS). Mandatory for legal compliance.
     """
-    policies: list[PurchaseOptionsPoliciesItem] | None = None
+    policies: list[Policy] | None = None
     """
     Policies (e.g., return/refund terms) that apply to the items in this checkout. `applies_to` targets are relative to the response root; when absent or empty, refer to the URLs in `links[]`.
     """
