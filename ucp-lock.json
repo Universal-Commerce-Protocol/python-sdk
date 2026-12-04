@@ -1,7 +1,7 @@
 {
-  "channel": "draft",
-  "ucp_ref": "main",
-  "ucp_sha": "7a55bedd7eb630631c3ae685b4857f042baffae8",
+  "channel": "release",
+  "ucp_ref": "release/2026-08-25",
+  "ucp_sha": "cfba1e743f3ef364657b9d4e414f973cadc76f9d",
   "ucp_schema_version": "2.1.1",
   "vertical": "shopping"
 }

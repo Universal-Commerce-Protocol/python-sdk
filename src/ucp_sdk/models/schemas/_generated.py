@@ -20,7 +20,7 @@
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date
 from typing import Annotated, Any, Literal
 
 from pydantic import AnyUrl, AwareDatetime, BaseModel, ConfigDict, Field
@@ -252,14 +252,6 @@ class CardPaymentInstrumentDisplay(BaseModel):
     """
 
 
-Extends4 = TypeAliasType(
-    "Extends4", Annotated[list[str], Field(..., min_length=1)]
-)
-"""
-Equals the feed list entry's `extends`: the `id` of each base feed this supplemental feed extends, one or more entries that each carry no `extends`. Use an array to extend more than one base feed. Present only for a supplemental feed, whose records are applied to the base records with the same `id`.
-"""
-
-
 class Category(BaseModel):
     """
     A product category with optional taxonomy identifier.
@@ -420,24 +412,6 @@ class DailyHour(BaseModel):
     """
 
 
-class DateInterval(BaseModel):
-    """
-    Represents a closed date range defined by start and end dates.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    start_date: date
-    """
-    Start date of the interval in ISO 8601 format.
-    """
-    end_date: date
-    """
-    End date of the interval in ISO 8601 format. MUST be on or after `start_date`.
-    """
-
-
 class Description(BaseModel):
     """
     Description content in one or more formats. At least one format must be provided.
@@ -522,14 +496,6 @@ class DiscountsObjectUpdateRequest(BaseModel):
     """
 
 
-Duration = TypeAliasType(
-    "Duration", Annotated[timedelta, Field(..., title="Duration")]
-)
-"""
-A length of time as an ISO 8601 duration (RFC 3339 Appendix A grammar) with whole-number components greater than zero: weeks alone, or years, months, and days in that order, optionally followed by `T` and hours, minutes, and seconds in that order, each at most once (e.g., `P30D` is 30 days, `PT30M` is 30 minutes, `P1M` is one month; `T` separates date units from time units, so `M` before it means months and after it minutes). It states a length, not an instant; resolving it to a calendar time is up to the schema that uses it.
-"""
-
-
 class EmbeddedConfig(BaseModel):
     """
     Per-session configuration for embedded transport binding. Allows businesses to vary EP availability and delegations based on cart contents, agent authorization, or policy.
@@ -563,7 +529,6 @@ ErrorCode = TypeAliasType(
                 "eligibility_invalid",
                 "identity_required",
                 "insufficient_scope",
-                "purchase_option_unavailable",
             ],
             title="ErrorCode",
         ),
@@ -637,61 +602,6 @@ class Extension(BaseModel):
     """
 
 
-Amount1 = TypeAliasType(
-    "Amount1",
-    Annotated[int, Field(..., ge=0, le=9007199254740991, title="Amount")],
-)
-"""
-Estimated maximum flat charge, in ISO 4217 minor units of the currency the covered items are priced in, charged per the unit of the fee `type`. `0` states that nothing is charged. Mutually exclusive with `basis_points`.
-"""
-
-
-Amount2 = TypeAliasType(
-    "Amount2",
-    Annotated[int, Field(..., ge=1, le=9007199254740991, title="Amount")],
-)
-"""
-Cap on a `basis_points` charge: the charge is at most this amount, in ISO 4217 minor units of the currency the covered items are priced in, per the unit of the fee `type`. Requires `basis_points`.
-"""
-
-
-Extends5 = TypeAliasType(
-    "Extends5", Annotated[list[str], Field(..., min_length=1)]
-)
-"""
-`id` of each base feed this supplemental feed extends: one or more other entries in this feed list, each of which itself carries no `extends`. Use an array to extend more than one base feed. Present only for a supplemental feed, whose records are applied to the base records with the same `id`. Absent for a feed that stands alone.
-"""
-
-
-FeedEndpoint = TypeAliasType(
-    "FeedEndpoint", Annotated[AnyUrl, Field(..., title="FeedEndpoint")]
-)
-"""
-Absolute HTTPS URL from which a Platform fetches the feed list. The operator of this endpoint acts for the Business and may be the Business, its commerce platform, or a delegated feed publisher; the Business declares it in its profile.
-"""
-
-
-class FeedFile(BaseModel):
-    """
-    One file in a snapshot. Encoded per the manifest's `format`.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    url: str
-    """
-    Location of the file: an absolute HTTPS URL, or a reference relative to the manifest's URL. May be on any origin. File URLs SHOULD be immutable; mutable URLs require `digest` in every referring manifest.
-    """
-    digest: str | None = None
-    """
-    RFC 9530 `Content-Digest` dictionary value for the file's bytes as served, e.g. `sha-256=:BASE64:`. Same syntax UCP uses for `Content-Digest` in signing. Optional but recommended for immutable file URLs; required for mutable ones. A Platform MUST verify provided digests, including cached bytes, before treating the snapshot as complete; an unverifiable or mismatched digest leaves it incomplete. It is not a signature and does not establish who published the file.
-    """
-
-
-Extends7 = TypeAliasType("Extends7", Extends4)
-
-
 class FulfillmentAvailableMethod(BaseModel):
     """
     Inventory availability hint for a fulfillment method type.
@@ -760,6 +670,10 @@ class FulfillmentDestinationFilter(BaseModel):
     """
     A reference to the destination (e.g. store, pickup location, saved address).
     """
+
+
+class FulfillmentDetailProductOption(DetailProductOption):
+    pass
 
 
 class FulfillmentEventLineItem(ExpectationLineItem):
@@ -840,6 +754,20 @@ class FulfillmentGroupUpdateRequest(BaseModel):
     """
 
 
+class FulfillmentLookupVariantBarcode(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    type: str
+    """
+    Barcode standard. Well-known values: UPC, EAN, ISBN, GTIN, JAN.
+    """
+    value: str
+    """
+    Barcode value.
+    """
+
+
 class FulfillmentMethodCreateRequestBase(BaseModel):
     """
     Request payload to create a new FulfillmentMethod. A fulfillment method with destinations and groups.
@@ -914,27 +842,7 @@ class FulfillmentOptionBase(BaseModel):
     """
 
 
-class FulfillmentPurchaseOptionsDetailProductOption(DetailProductOption):
-    pass
-
-
-class FulfillmentPurchaseOptionsLookupVariantBarcode(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    type: str
-    """
-    Barcode standard. Well-known values: UPC, EAN, ISBN, GTIN, JAN.
-    """
-    value: str
-    """
-    Barcode value.
-    """
-
-
-class FulfillmentPurchaseOptionsVariantBarcode(
-    FulfillmentPurchaseOptionsLookupVariantBarcode
-):
+class FulfillmentVariantBarcode(FulfillmentLookupVariantBarcode):
     pass
 
 
@@ -1343,7 +1251,7 @@ class LookupLocationInput(BaseModel):
     """
 
 
-class LookupVariantBarcode(FulfillmentPurchaseOptionsLookupVariantBarcode):
+class LookupVariantBarcode(FulfillmentLookupVariantBarcode):
     pass
 
 
@@ -2074,44 +1982,6 @@ class PlatformFulfillmentConfig(BaseModel):
     """
 
 
-class PolicyBase(BaseModel):
-    """
-    A durable business rule about the items in a response — return/refund terms, warranty, and the like — at the time of purchase. Every policy carries a `type` (an open reverse-DNS vocabulary) and a `description` so a platform can present it without understanding its type-specific fields; type-specific fields (gated by `type`) add structured context for platforms that model that type. Policies are reference data; the obligation to display a term to the buyer is carried by a `messages[]` warning whose `code` equals the policy `type` — see the Policies section of the specification.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    type: str = Field(
-        ...,
-        examples=[
-            "dev.ucp.shopping.checkout",
-            "dev.ucp.common.identity_linking",
-            "com.example.loyalty_gold",
-            "com.example-shop.checkout",
-            "com.2example.cart",
-            "uk.co.example-shop.checkout",
-            "xn--p1ai.example.checkout",
-        ],
-        pattern="^[a-z](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9_-]*[a-z0-9_])?)+$",
-    )
-    """
-    Policy type discriminator. Open reverse-DNS vocabulary. See specification documentation for the registry of well-known policy types. Businesses MAY define custom types in their own domain (e.g., `com.example.policy.price_match`). Platforms MUST tolerate unknown values.
-    """
-    description: Description
-    """
-    Human-readable policy summary in one or more formats (plain, markdown, html). Required on every policy so a platform can present it without understanding any type-specific fields. This is not the buyer-facing disclosure — display is compelled by a `messages[]` warning (see the Policies section).
-    """
-    applies_to: list[str] | None = None
-    """
-    RFC 9535 JSONPath expressions identifying the nodes this policy applies to, relative to the embedding response root (e.g., `$.line_items[0]` in cart/checkout, `$.products[2]` in catalog). Each target covers the node it names and everything nested under it, so a target on a product also covers its variants. A singular query (RFC 9535 Section 2.3.5.1; name and index selectors only) names a single node; filters, wildcards, and slices match a set. When omitted, the policy applies to the entire response. When policies of the same `type` contest a node, the narrowest target wins and overrides the rest. See the Policies section for how specificity resolves.
-    """
-    url: AnyUrl | None = None
-    """
-    Optional link to the full policy document.
-    """
-
-
 class PostalAddress(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -2289,32 +2159,6 @@ class Rating(BaseModel):
     count: int | None = Field(None, ge=0)
     """
     Number of reviews contributing to the rating.
-    """
-
-
-class ReturnEligibility(BaseModel):
-    """
-    An open return eligibility statement. `window` states a guaranteed minimum period after an anchor event and, once resolved, the instant it ends; expiration does not signal non-returnability. `unlimited` states no time restriction, not unconditional eligibility. `not_accepted` states that the business's return policy does not accept returns of the covered items; it does not describe remedies under applicable law or third-party guarantees. Unknown types establish no eligibility inference; consumers may use the base policy's `description`.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    type: str
-    """
-    Eligibility kind. Well-known values: `window`, `unlimited`, `not_accepted`. Unknown values establish no eligibility inference.
-    """
-    duration: Duration | None = None
-    """
-    Length of the return window after the `anchor` event. It states the term for presentation; the Business resolves the deadline as `expires_at`.
-    """
-    anchor: str | None = None
-    """
-    Event the window is measured from. Well-known values: `purchased`, `fulfilled`, `delivered`.
-    """
-    expires_at: AwareDatetime | None = None
-    """
-    RFC 3339 instant at which the window ends, resolved by the Business once the `anchor` event has occurred (e.g., on an order after delivery). When covered quantities reach the anchor at different times, it states the earliest of their deadlines. An otherwise eligible return requested no later than this instant is accepted.
     """
 
 
@@ -2733,43 +2577,6 @@ Monetary amount in the currency's minor unit as defined by ISO 4217. Refer to th
 """
 
 
-class SubscriptionPolicy(BaseModel):
-    """
-    A policy of type `dev.ucp.shopping.policy.subscription`: the terms of the recurring orders a line results in — until when, how the buyer cancels, and where they manage it. Targets the line items it governs. Adds no fields to the base policy.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    type: Literal["dev.ucp.shopping.policy.subscription"] = Field(
-        ...,
-        examples=[
-            "dev.ucp.shopping.checkout",
-            "dev.ucp.common.identity_linking",
-            "com.example.loyalty_gold",
-            "com.example-shop.checkout",
-            "com.2example.cart",
-            "uk.co.example-shop.checkout",
-            "xn--p1ai.example.checkout",
-        ],
-    )
-    """
-    Policy discriminator for subscription terms.
-    """
-    description: Description
-    """
-    Human-readable policy summary in one or more formats (plain, markdown, html). Required on every policy so a platform can present it without understanding any type-specific fields. This is not the buyer-facing disclosure — display is compelled by a `messages[]` warning (see the Policies section).
-    """
-    applies_to: list[str] | None = None
-    """
-    RFC 9535 JSONPath expressions identifying the nodes this policy applies to, relative to the embedding response root (e.g., `$.line_items[0]` in cart/checkout, `$.products[2]` in catalog). Each target covers the node it names and everything nested under it, so a target on a product also covers its variants. A singular query (RFC 9535 Section 2.3.5.1; name and index selectors only) names a single node; filters, wildcards, and slices match a set. When omitted, the policy applies to the entire response. When policies of the same `type` contest a node, the narrowest target wins and overrides the rest. See the Policies section for how specificity resolves.
-    """
-    url: AnyUrl | None = None
-    """
-    Optional link to the full policy document.
-    """
-
-
 class TimeInterval(BaseModel):
     """
     Reusable opening and closing time fields for a containing schedule schema. Containing schemas determine whether the `opens` and `closes` pair is required; this fragment's standalone `{}` is not an interval.
@@ -3019,7 +2826,7 @@ A Value Constraint containing `enum`, `const`, or both.
 """
 
 
-class VariantBarcode(FulfillmentPurchaseOptionsLookupVariantBarcode):
+class VariantBarcode(FulfillmentLookupVariantBarcode):
     pass
 
 
@@ -3069,8 +2876,6 @@ WarningCode = TypeAliasType(
                 "prop65",
                 "fulfillment_changed",
                 "payment_term_changed",
-                "purchase_option_changed",
-                "totals_changed",
                 "age_restricted",
             ],
             title="WarningCode",
@@ -3437,7 +3242,7 @@ class CapabilityBase(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -3471,7 +3276,7 @@ class CapabilityBusinessSchema(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -3505,7 +3310,7 @@ class CapabilityPlatformSchema(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -3539,7 +3344,7 @@ class CapabilityResponseSchema(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -3967,168 +3772,6 @@ class Expectation(BaseModel):
     """
 
 
-class Fee(BaseModel):
-    """
-    A charge on a return, typed by what it is for, as an estimated maximum. `amount` states a flat charge, where `0` means nothing is charged; `basis_points` states a percentage, optionally capped by `max_amount`; with neither, the fee is charged at its actual cost and no maximum is stated.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    type: ReverseDomainName | None = None
-    """
-    Fee kind, as a reverse-domain name. Well-known values: `dev.ucp.shopping.fee.restocking` (a deduction from the refund, charged per one whole `quantity_unit.unit` returned, for example per lb, or per `each` when `quantity_unit` is absent), `dev.ucp.shopping.fee.return_shipping` (the cost of shipping the return, charged per return shipment), `dev.ucp.shopping.fee.handling` (charged per return request). Vendor kinds use the vendor's own namespace (e.g., `com.example.fee.eco`) and are charged per return request. A vendor fee charged on another basis, such as per item, omits `amount` and states its terms in `display_text`. A fee with an unknown `type` MUST carry `display_text`. Omitted only on an entry with `amount: 0`, which states that the business charges no fee of any kind in its scope, including vendor kinds and kinds defined later.
-    """
-    methods: list[str] | None = Field(None, min_length=1)
-    """
-    Return channels this fee applies to; omitted means every channel. A channel need not be listed in the policy's `methods`. When more than one entry applies to a fee on a channel, an entry that lists the channel takes precedence over one that does not; among entries that both list the channel or both do not, an entry with a `type` takes precedence over one without.
-    """
-    amount: Amount1 | None = Field(
-        None, ge=0, le=9007199254740991, title="Amount"
-    )
-    """
-    Estimated maximum flat charge, in ISO 4217 minor units of the currency the covered items are priced in, charged per the unit of the fee `type`. `0` states that nothing is charged. Mutually exclusive with `basis_points`.
-    """
-    basis_points: int | None = Field(None, ge=1, le=10000)
-    """
-    Estimated maximum charge in basis points (hundredths of a percent; `1250` = 12.5%) of the amount paid for the returned quantity, after item-level discounts and excluding tax, shipping, and other fees. On catalog surfaces, where no amount has been paid, it applies to the covered product's price. Mutually exclusive with `amount`.
-    """
-    max_amount: Amount2 | None = Field(
-        None, ge=1, le=9007199254740991, title="Amount"
-    )
-    """
-    Cap on a `basis_points` charge: the charge is at most this amount, in ISO 4217 minor units of the currency the covered items are priced in, per the unit of the fee `type`. Requires `basis_points`.
-    """
-    display_text: str | None = None
-    """
-    Human-readable fee label, naming any condition under which the fee applies (e.g., '15% restocking fee on opened items'). Required when `type` is not a well-known fee kind, and when the fee has neither `amount` nor `basis_points`.
-    """
-
-
-class Feed(BaseModel):
-    """
-    A feed list entry: the Business's advertisement of one feed and a pointer to its current snapshot. The entry is for discovery; the manifest is authoritative.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    id: str
-    """
-    Business-assigned, stable identifier for the feed. Opaque to Platforms; unique within the Business's feed list. Identifies the feed across snapshots: `generated_at` advances, `id` does not.
-    """
-    context: Context
-    """
-    The conditions under which every record in the feed was resolved, each member single-valued. The capability that defines the feed's records states which members its feeds use and what each means. For a supplemental feed, its market override: the members it carries replace the base feed's in the feed it yields; empty when it overrides nothing.
-    """
-    format: ReverseDomainName = Field(
-        ...,
-        examples=[
-            "dev.ucp.shopping.catalog.jsonl",
-            "dev.ucp.shopping.catalog.parquet",
-            "com.example.provider.feed.tsv",
-        ],
-    )
-    """
-    Copy of the referenced manifest's namespaced format identifier. Allows Platforms to skip unsupported formats before fetching the manifest.
-    """
-    interval: timedelta
-    """
-    Expected cadence between snapshots as an ISO 8601 duration (RFC 3339 Appendix A), e.g. `P1D`, `PT2H`. A positive duration. Advisory: it states the Business's intent, not a guarantee. Platforms are expected to poll no more often than the shortest interval among the feeds they consume unless the Business agrees otherwise.
-    """
-    generated_at: AwareDatetime
-    """
-    Copy of the current manifest's `generated_at`. Strictly increasing per feed. A Platform compares it with the value of the snapshot it holds to decide whether to fetch the manifest.
-    """
-    manifest: AnyUrl
-    """
-    Absolute HTTPS URL of the feed's current manifest. Each snapshot has its own manifest URL, and the document at a manifest URL does not change once published. It may be on any HTTPS origin; it is trusted because the feed list obtained from the Business's declared `config.endpoint` returned it.
-    """
-    extends: str | Extends5 | None = None
-    """
-    `id` of each base feed this supplemental feed extends: one or more other entries in this feed list, each of which itself carries no `extends`. Use an array to extend more than one base feed. Present only for a supplemental feed, whose records are applied to the base records with the same `id`. Absent for a feed that stands alone.
-    """
-
-
-class FeedConfig(BaseModel):
-    """
-    Business feed endpoint configuration.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    endpoint: FeedEndpoint
-
-
-class FeedPlatformSchema(BaseModel):
-    """
-    Platform-level feed capability declaration. Platforms advertise that they consume feeds; the feed endpoint is business-specific, so no platform config is required.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    version: Version
-    """
-    Entity version in YYYY-MM-DD format.
-    """
-    spec: AnyUrl
-    """
-    URL to human-readable specification document.
-    """
-    schema_: AnyUrl = Field(..., alias="schema")
-    """
-    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-    """
-    id: str | None = None
-    """
-    Unique identifier for this entity instance. Used to disambiguate when multiple instances exist.
-    """
-    config: dict[str, Any] | None = None
-    """
-    Entity-specific configuration. Structure defined by each entity's schema.
-    """
-    extends: ReverseDomainName | Extends | None = None
-    """
-    Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions.
-    """
-
-
-class FeedResponseSchema(BaseModel):
-    """
-    Feed capability reference in feed documents.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    version: Version
-    """
-    Entity version in YYYY-MM-DD format.
-    """
-    spec: AnyUrl | None = None
-    """
-    URL to human-readable specification document.
-    """
-    schema_: AnyUrl | None = Field(None, alias="schema")
-    """
-    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-    """
-    id: str | None = None
-    """
-    Unique identifier for this entity instance. Used to disambiguate when multiple instances exist.
-    """
-    config: dict[str, Any] | None = None
-    """
-    Entity-specific configuration. Structure defined by each entity's schema.
-    """
-    extends: ReverseDomainName | Extends | None = None
-    """
-    Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions.
-    """
-
-
 class FulfillmentBusinessSchema(BaseModel):
     """
     Business-level fulfillment capability configuration
@@ -4147,7 +3790,7 @@ class FulfillmentBusinessSchema(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -4160,6 +3803,12 @@ class FulfillmentBusinessSchema(BaseModel):
     extends: ReverseDomainName | Extends | None = None
     """
     Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions.
+    """
+
+
+class FulfillmentLookupVariantSeller(LookupVariantSeller):
+    """
+    Optional seller context for this variant.
     """
 
 
@@ -4247,7 +3896,7 @@ class FulfillmentPlatformSchema(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -4260,18 +3909,6 @@ class FulfillmentPlatformSchema(BaseModel):
     extends: ReverseDomainName | Extends | None = None
     """
     Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions.
-    """
-
-
-class FulfillmentPurchaseOptionsLookupVariantSeller(LookupVariantSeller):
-    """
-    Optional seller context for this variant.
-    """
-
-
-class FulfillmentPurchaseOptionsVariantSeller(LookupVariantSeller):
-    """
-    Optional seller context for this variant.
     """
 
 
@@ -4312,6 +3949,12 @@ class FulfillmentUpdateRequest(BaseModel):
     """
 
 
+class FulfillmentVariantSeller(LookupVariantSeller):
+    """
+    Optional seller context for this variant.
+    """
+
+
 class IdentityLinkingPlatformSchema(BaseModel):
     """
     Platform-level identity linking capability declaration. Platforms advertise support for identity linking; no auth-specific config is required.
@@ -4330,7 +3973,7 @@ class IdentityLinkingPlatformSchema(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -4361,10 +4004,6 @@ class Item(BaseModel):
     price: Amount
     """
     Unit price in ISO 4217 minor units. Price is the amount per one whole `quantity_unit.unit` (for example, per lb or per hour); when `quantity_unit` is absent, it is per `each`.
-    """
-    list_price: Amount | None = None
-    """
-    Reference price for comparison display, typically shown as a strikethrough next to `price`, and denominated like `price`. It is not charged and is never part of `totals`; the gap against `price` is a comparison, not a discount. The Business chooses what it is measured against (for example, the price typically charged over a preceding period, or the manufacturer's suggested retail price); what is permitted varies by jurisdiction. On an Order, this is the value captured at Checkout.
     """
     quantity_unit: QuantityUnit | None = None
     """
@@ -4428,6 +4067,30 @@ Common JSON-RPC 2.0 transport envelope used by UCP JSON-RPC-based bindings. This
 """
 
 
+class LineItem(BaseModel):
+    """
+    Line item object. Expected to use the currency of the parent object.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    id: str
+    item: Item
+    quantity: int = Field(..., ge=1, le=9007199254740991)
+    """
+    Always an integer step count. On Platform requests, steps use the item's Business-authoritative sale basis; omitting `item.quantity_unit` makes no assertion and does not imply `each`. On Business responses, `item.quantity_unit` describes the basis; if absent, it encodes the `each` machine identity (`C62`, 0) and `quantity` counts whole items.
+    """
+    totals: list[Total]
+    """
+    Line item totals breakdown.
+    """
+    parent_id: str | None = None
+    """
+    Parent line item identifier for any nested structures.
+    """
+
+
 class LineItemCreateRequest(BaseModel):
     """
     Request payload to create a new LineItem. Line item object. Expected to use the currency of the parent object.
@@ -4440,10 +4103,6 @@ class LineItemCreateRequest(BaseModel):
     quantity: int = Field(..., ge=1, le=9007199254740991)
     """
     Always an integer step count. On Platform requests, steps use the item's Business-authoritative sale basis; omitting `item.quantity_unit` makes no assertion and does not imply `each`. On Business responses, `item.quantity_unit` describes the basis; if absent, it encodes the `each` machine identity (`C62`, 0) and `quantity` counts whole items.
-    """
-    selected_purchase_option_id: str | None = None
-    """
-    ID of the selected purchase option, one of `purchase_options[].id`. The Business selects the default where the Platform made no choice, and reports any change it makes with a `purchase_option_changed` warning.
     """
 
 
@@ -4465,9 +4124,73 @@ class LineItemUpdateRequest(BaseModel):
     """
     Parent line item identifier for any nested structures.
     """
-    selected_purchase_option_id: str | None = None
+
+
+class Location(BaseModel):
     """
-    ID of the selected purchase option, one of `purchase_options[].id`. The Business selects the default where the Platform made no choice, and reports any change it makes with a `purchase_option_changed` warning.
+    The full, rich representation of a physical business location. Builds on the Location Summary schema with discovery-centric details such as geographic coordinates, operating hours, timezone, and amenities.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    id: str
+    """
+    Stable, opaque, Business-scoped Location identifier.
+    """
+    name: str
+    """
+    Buyer-facing, Business-owned display name.
+    """
+    address: PostalAddress | None = None
+    """
+    Physical address of the location.
+    """
+    geo: Geo | None = None
+    """
+    Geographic coordinates for the location.
+    """
+    amenities: dict[AmenityType, Amenity] | None = None
+    """
+    Static features, services, or capabilities of the Location, keyed by reverse-domain amenity identifier. Each value provides a buyer-facing description; the key alone defines amenity identity and filter matching.
+    """
+    hours: list[DailyHour] | None = None
+    """
+    Regular weekly operating hours whose day and time values use this Location's canonical local civil-time frame. Multiple entries for the same day support split shifts. An omitted day has no regular interval beginning that day; an interval beginning on the preceding day can carry into it. Omission of the entire `hours` property means the regular schedule is unknown.
+    """
+    exception_hours: list[ExceptionHour] | None = None
+    """
+    Date-specific operating-hour exceptions, including full closures, whose date and time values use this Location's canonical local civil-time frame.
+    """
+    timezone: str | None = None
+    """
+    The Business-owned IANA Time Zone Database identifier (e.g., 'America/New_York') defining this Location's canonical local civil-time frame for all returned schedule day, time, and date fields. The Business does not vary this canonical framing by the requesting Platform's or Buyer's timezone. Required when hours or exception_hours is present.
+    """
+
+
+class LocationDestination(BaseModel):
+    """
+    A business location fulfillment destination. Business-authored and response-only: the Platform selects a location via `selected_destination_id` rather than writing destinations.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    type: Literal["business_location"]
+    """
+    Destination type discriminator. Response-only.
+    """
+    id: str
+    """
+    Stable, opaque, Business-scoped Location identifier.
+    """
+    name: str
+    """
+    Buyer-facing, Business-owned display name.
+    """
+    address: PostalAddress | None = None
+    """
+    Physical address of the location.
     """
 
 
@@ -4542,6 +4265,74 @@ class LocationSearchRequest(BaseModel):
     """
     filters: LocationFilter | None = None
     pagination: PaginationRequest | None = None
+
+
+class LocationSummary(BaseModel):
+    """
+    A summary of a physical business location.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    id: str
+    """
+    Stable, opaque, Business-scoped Location identifier.
+    """
+    name: str
+    """
+    Buyer-facing, Business-owned display name.
+    """
+    address: PostalAddress | None = None
+    """
+    Physical address of the location.
+    """
+
+
+class LookupLocation(BaseModel):
+    """
+    Location with required correlation metadata for lookup responses.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    id: str
+    """
+    Stable, opaque, Business-scoped Location identifier.
+    """
+    name: str
+    """
+    Buyer-facing, Business-owned display name.
+    """
+    address: PostalAddress | None = None
+    """
+    Physical address of the location.
+    """
+    geo: Geo | None = None
+    """
+    Geographic coordinates for the location.
+    """
+    amenities: dict[AmenityType, Amenity] | None = None
+    """
+    Static features, services, or capabilities of the Location, keyed by reverse-domain amenity identifier. Each value provides a buyer-facing description; the key alone defines amenity identity and filter matching.
+    """
+    hours: list[DailyHour] | None = None
+    """
+    Regular weekly operating hours whose day and time values use this Location's canonical local civil-time frame. Multiple entries for the same day support split shifts. An omitted day has no regular interval beginning that day; an interval beginning on the preceding day can carry into it. Omission of the entire `hours` property means the regular schedule is unknown.
+    """
+    exception_hours: list[ExceptionHour] | None = None
+    """
+    Date-specific operating-hour exceptions, including full closures, whose date and time values use this Location's canonical local civil-time frame.
+    """
+    timezone: str | None = None
+    """
+    The Business-owned IANA Time Zone Database identifier (e.g., 'America/New_York') defining this Location's canonical local civil-time frame for all returned schedule day, time, and date fields. The Business does not vary this canonical framing by the requesting Platform's or Buyer's timezone. Required when hours or exception_hours is present.
+    """
+    inputs: list[LookupLocationInput] = Field(..., min_length=1)
+    """
+    Which request identifiers resolved to this Location. Each entry preserves one identifier exactly as supplied in the request.
+    """
 
 
 class MediaBase(BaseModel):
@@ -4840,6 +4631,36 @@ class OrderFulfillment(BaseModel):
     """
 
 
+class OrderLineItem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    id: str
+    """
+    Line item identifier.
+    """
+    item: Item
+    """
+    Purchased item data, including identity, price, and sale basis.
+    """
+    quantity: OrderLineItemQuantity = Field(..., title="OrderLineItemQuantity")
+    """
+    Tracks the line item's original, current active, and fulfilled quantities. All three values use the same inherited `item.quantity_unit`. When `item.quantity_unit` is absent on an authoritative order response, each step is one whole item (`each`) under the shared default.
+    """
+    totals: list[Total]
+    """
+    Line item totals breakdown.
+    """
+    status: Literal["processing", "partial", "fulfilled", "removed"]
+    """
+    Derived status: removed if quantity.total == 0, fulfilled if quantity.total > 0 and quantity.fulfilled == quantity.total, partial if quantity.total > 0 and quantity.fulfilled > 0, otherwise processing.
+    """
+    parent_id: str | None = None
+    """
+    Parent line item identifier for any nested structures.
+    """
+
+
 class OrderPayment(BaseModel):
     """
     Order payment details carrying the term the Buyer accepted at checkout.
@@ -4957,7 +4778,7 @@ class PaymentSplitPaymentsBusinessSchema(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -5020,7 +4841,7 @@ class PermalinkPlatformSchema(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -5054,7 +4875,7 @@ class PermalinkResponseSchema(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -5067,6 +4888,32 @@ class PermalinkResponseSchema(BaseModel):
     extends: ReverseDomainName | Extends | None = None
     """
     Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions.
+    """
+
+
+class Policy(BaseModel):
+    """
+    A durable business rule about the items in a response — return/refund terms, warranty, and the like — at the time of purchase. Every policy carries a `type` (an open reverse-DNS vocabulary) and a `description` so a platform can present it without understanding its type-specific fields; type-specific fields (gated by `type`) add structured context for platforms that model that type. Policies are reference data; the obligation to display a term to the buyer is carried by a `messages[]` warning whose `code` equals the policy `type` — see the Policies section of the specification.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    type: ReverseDomainName
+    """
+    Policy type discriminator. Open reverse-DNS vocabulary. Well-known values: `dev.ucp.shopping.policy.return` (return terms), `dev.ucp.shopping.policy.warranty` (warranty terms). Businesses MAY define custom types in their own domain (e.g., `com.example.policy.price_match`). Platforms MUST tolerate unknown values.
+    """
+    description: Description
+    """
+    Human-readable policy summary in one or more formats (plain, markdown, html). Required on every policy so a platform can present it without understanding any type-specific fields. This is not the buyer-facing disclosure — display is compelled by a `messages[]` warning (see the Policies section).
+    """
+    applies_to: list[str] | None = None
+    """
+    RFC 9535 JSONPath expressions identifying the nodes this policy applies to, relative to the embedding response root (e.g., `$.line_items[0]` in cart/checkout, `$.products[2]` in catalog). Each target covers the node it names and everything nested under it, so a target on a product also covers its variants. A singular query (RFC 9535 Section 2.3.5.1; name and index selectors only) names a single node; filters, wildcards, and slices match a set. When omitted, the policy applies to the entire response. When policies of the same `type` contest a node, the narrowest target wins and overrides the rest. See the Policies section for how specificity resolves.
+    """
+    url: AnyUrl | None = None
+    """
+    Optional link to the full policy document.
     """
 
 
@@ -5125,85 +4972,6 @@ class Requires(BaseModel):
     """
 
 
-class ReturnBody(BaseModel):
-    """
-    Return terms for a `dev.ucp.shopping.policy.return` policy.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    eligibility: ReturnEligibility | None = None
-    """
-    Structured return eligibility statement. Omitted means eligibility is not stated structurally, not that returns are unlimited or not accepted. When `type` is `not_accepted`, the business's return policy does not accept returns of the covered items, and `supported_resolutions`, `methods`, and `fees` MUST be omitted.
-    """
-    supported_resolutions: list[str] | None = Field(None, min_length=1)
-    """
-    Return outcomes guaranteed for every eligible return, as an unordered set; not an exhaustive list. Well-known values: `original_payment_method`, `store_credit`, `gift_card`, `exchange`, `replacement`.
-    """
-    methods: list[str] | None = Field(None, min_length=1)
-    """
-    Return channels guaranteed for every eligible return, as an unordered set; not an exhaustive list. Well-known values: `in_store`, `by_mail`, `kiosk`. Omit when channels are not stated structurally.
-    """
-    fees: list[Fee] | None = Field(None, min_length=1)
-    """
-    Estimated maximum charges on a return, each typed by what it is for and optionally scoped to channels; not an exhaustive list. Omitted means fees are not stated structurally, not that none are charged.
-    """
-
-
-class ReturnPolicy(BaseModel):
-    """
-    A return policy statement with type `dev.ucp.shopping.policy.return`.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    type: Literal["dev.ucp.shopping.policy.return"] = Field(
-        ...,
-        examples=[
-            "dev.ucp.shopping.checkout",
-            "dev.ucp.common.identity_linking",
-            "com.example.loyalty_gold",
-            "com.example-shop.checkout",
-            "com.2example.cart",
-            "uk.co.example-shop.checkout",
-            "xn--p1ai.example.checkout",
-        ],
-    )
-    """
-    Policy type discriminator. Open reverse-DNS vocabulary. See specification documentation for the registry of well-known policy types. Businesses MAY define custom types in their own domain (e.g., `com.example.policy.price_match`). Platforms MUST tolerate unknown values.
-    """
-    description: Description
-    """
-    Human-readable policy summary in one or more formats (plain, markdown, html). Required on every policy so a platform can present it without understanding any type-specific fields. This is not the buyer-facing disclosure — display is compelled by a `messages[]` warning (see the Policies section).
-    """
-    applies_to: list[str] | None = None
-    """
-    RFC 9535 JSONPath expressions identifying the nodes this policy applies to, relative to the embedding response root (e.g., `$.line_items[0]` in cart/checkout, `$.products[2]` in catalog). Each target covers the node it names and everything nested under it, so a target on a product also covers its variants. A singular query (RFC 9535 Section 2.3.5.1; name and index selectors only) names a single node; filters, wildcards, and slices match a set. When omitted, the policy applies to the entire response. When policies of the same `type` contest a node, the narrowest target wins and overrides the rest. See the Policies section for how specificity resolves.
-    """
-    url: AnyUrl | None = None
-    """
-    Optional link to the full policy document.
-    """
-    eligibility: ReturnEligibility | None = None
-    """
-    Structured return eligibility statement. Omitted means eligibility is not stated structurally, not that returns are unlimited or not accepted. When `type` is `not_accepted`, the business's return policy does not accept returns of the covered items, and `supported_resolutions`, `methods`, and `fees` MUST be omitted.
-    """
-    supported_resolutions: list[str] | None = Field(None, min_length=1)
-    """
-    Return outcomes guaranteed for every eligible return, as an unordered set; not an exhaustive list. Well-known values: `original_payment_method`, `store_credit`, `gift_card`, `exchange`, `replacement`.
-    """
-    methods: list[str] | None = Field(None, min_length=1)
-    """
-    Return channels guaranteed for every eligible return, as an unordered set; not an exhaustive list. Well-known values: `in_store`, `by_mail`, `kiosk`. Omit when channels are not stated structurally.
-    """
-    fees: list[Fee] | None = Field(None, min_length=1)
-    """
-    Estimated maximum charges on a return, each typed by what it is for and optionally scoped to channels; not an exhaustive list. Omitted means fees are not stated structurally, not that none are charged.
-    """
-
-
 class ServiceBase(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -5218,7 +4986,7 @@ class ServiceBase(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -5256,7 +5024,7 @@ class ServiceBusinessSchemaRest(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -5294,7 +5062,7 @@ class ServiceBusinessSchemaMcp(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -5332,7 +5100,7 @@ class ServiceBusinessSchemaA2a(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -5370,7 +5138,7 @@ class ServiceBusinessSchemaEmbedded(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -5423,7 +5191,7 @@ class ServicePlatformSchemaRest(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -5461,7 +5229,7 @@ class ServicePlatformSchemaMcp(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -5499,7 +5267,7 @@ class ServicePlatformSchemaA2a(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -5537,7 +5305,7 @@ class ServicePlatformSchemaEmbedded(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -5590,7 +5358,7 @@ class ServiceResponseSchemaRest(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -5628,7 +5396,7 @@ class ServiceResponseSchemaMcp(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -5666,7 +5434,7 @@ class ServiceResponseSchemaA2a(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -5704,7 +5472,7 @@ class ServiceResponseSchemaEmbedded(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -5739,36 +5507,6 @@ Service binding in API responses. Includes per-resource transport configuration 
 """
 
 
-class SubscriptionSchedule(BaseModel):
-    """
-    One run of recurring orders on one set of terms: a buyer-facing `description`, each order's `totals`, an optional stated regular `interval`, and when the run starts and ends.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    description: Description
-    """
-    Complete buyer-facing statement of this run: what each order costs, how often, from when, and until when. Sufficient on its own; a Platform can render it verbatim.
-    """
-    totals: list[Total] = Field(..., min_length=1)
-    """
-    Breakdown of each recurring order, as a line item's `totals`, with exactly one `total` entry. Per unit on a catalog variant; for the line at its quantity on a cart or checkout. Before taxes, fulfillment, and fees unless the Business can state them.
-    """
-    interval: Duration | None = None
-    """
-    Stated regular cadence of recurring orders in this run (e.g., `P30D`, `P1M`, `P2W`), agreeing with `description`. Omitted when cadence is not structurally stated; omission does not mean no recurrence. This is not an execution rule or a generator of order dates; the Business owns calendar arithmetic.
-    """
-    starts_at: AwareDatetime | None = None
-    """
-    RFC 3339 date-time when the first order under this schedule is placed. Supplementary to `description`; omitted where the Business cannot yet determine it.
-    """
-    ends_at: AwareDatetime | None = None
-    """
-    RFC 3339 date-time after which no order is placed under this schedule, before the next schedule's `starts_at`. On the last schedule it marks a subscription that ends on its own; omitted there, the orders continue until the buyer cancels.
-    """
-
-
 class UcpEntity(BaseModel):
     """
     Shared foundation for all UCP entities.
@@ -5787,7 +5525,7 @@ class UcpEntity(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -6004,7 +5742,7 @@ class CheckoutUpdateRequest(BaseModel):
     )
     line_items: list[LineItemUpdateRequest]
     """
-    List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses.
+    List of line items being checked out.
     """
     buyer: BuyerUpdateRequest | None = None
     """
@@ -6092,40 +5830,6 @@ JSON-RPC envelope for UCP Embedded Protocol (EP) messages exchanged between a ho
 """
 
 
-class FeedBusinessSchema(BaseModel):
-    """
-    Business declaration for the feed endpoint.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    version: Version
-    """
-    Entity version in YYYY-MM-DD format.
-    """
-    spec: AnyUrl | None = None
-    """
-    URL to human-readable specification document.
-    """
-    schema_: AnyUrl = Field(..., alias="schema")
-    """
-    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-    """
-    id: str | None = None
-    """
-    Unique identifier for this entity instance. Used to disambiguate when multiple instances exist.
-    """
-    config: FeedConfig
-    """
-    Entity-specific configuration. Structure defined by each entity's schema.
-    """
-    extends: ReverseDomainName | Extends | None = None
-    """
-    Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions.
-    """
-
-
 class FulfillmentCreateRequest(BaseModel):
     """
     Request payload to create a new Fulfillment. Container for fulfillment methods and availability.
@@ -6138,6 +5842,18 @@ class FulfillmentCreateRequest(BaseModel):
     """
     Fulfillment methods for cart items.
     """
+
+
+FulfillmentDestination = TypeAliasType(
+    "FulfillmentDestination",
+    Annotated[
+        LocationDestination | ShippingDestination | FulfillmentDestinationBase,
+        Field(..., title="FulfillmentDestination"),
+    ],
+)
+"""
+A destination for fulfillment.
+"""
 
 
 class FulfillmentGroup(BaseModel):
@@ -6163,6 +5879,40 @@ class FulfillmentGroup(BaseModel):
     selected_option_id: str | None = None
     """
     ID of the selected fulfillment option for this group.
+    """
+
+
+class FulfillmentMethodBase(BaseModel):
+    """
+    A fulfillment method with destinations and groups.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    id: str
+    """
+    Unique fulfillment method identifier.
+    """
+    type: str
+    """
+    Fulfillment method type. Well-known values: `shipping`, `pickup`. Businesses MAY use additional values.
+    """
+    line_item_ids: list[str]
+    """
+    Line item IDs fulfilled via this method.
+    """
+    destinations: list[FulfillmentDestination] | None = None
+    """
+    Available destinations for this method. In Business responses, each destination carries a `type` and `id`.
+    """
+    selected_destination_id: str | None = None
+    """
+    ID of the selected destination. Accepts any stable, Business-scoped ID the Business recognizes for this method, including Location IDs not yet enumerated in `destinations`.
+    """
+    groups: list[FulfillmentGroup] | None = None
+    """
+    Fulfillment groups for selecting options. Agent sets selected_option_id on groups to choose shipping method.
     """
 
 
@@ -6202,7 +5952,7 @@ class IdentityLinkingBusinessSchema(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -6343,7 +6093,7 @@ class PaymentHandlerBase(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str
     """
@@ -6379,7 +6129,7 @@ class PaymentHandlerBusinessSchema(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str
     """
@@ -6415,7 +6165,7 @@ class PaymentHandlerPlatformSchema(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str
     """
@@ -6451,7 +6201,7 @@ class PaymentHandlerResponseSchema(BaseModel):
     """
     schema_: AnyUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str
     """
@@ -6487,7 +6237,7 @@ class PermalinkBusinessSchema(BaseModel):
     """
     schema_: AnyUrl = Field(..., alias="schema")
     """
-    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+    URL to JSON Schema defining this entity's structure and payloads.
     """
     id: str | None = None
     """
@@ -6503,21 +6253,9 @@ class PermalinkBusinessSchema(BaseModel):
     """
 
 
-Policy = TypeAliasType(
-    "Policy",
-    Annotated[
-        ReturnPolicy | SubscriptionPolicy | PolicyBase,
-        Field(..., title="Policy"),
-    ],
-)
-"""
-A durable business rule about the items in a response — return/refund terms, warranty, and the like — at the time of purchase. Every policy carries a `type` (an open reverse-DNS vocabulary) and a `description` so a platform can present it without understanding its type-specific fields; type-specific fields (gated by `type`) add structured context for platforms that model that type. Policies are reference data; the obligation to display a term to the buyer is carried by a `messages[]` warning whose `code` equals the policy `type` — see the Policies section of the specification.
-"""
-
-
-class PurchaseOption(BaseModel):
+class PickupMethod(BaseModel):
     """
-    One way to buy a variant: once, or as a subscription. The Business lists the options it sells; the Platform selects one by `id`.
+    A fulfillment method with destinations and groups.
     """
 
     model_config = ConfigDict(
@@ -6525,23 +6263,27 @@ class PurchaseOption(BaseModel):
     )
     id: str
     """
-    Opaque identifier, sent back as `selected_purchase_option_id`.
+    Unique fulfillment method identifier.
     """
-    title: str
+    type: Literal["pickup"]
     """
-    Short label distinguishing this option from its siblings (e.g. 'One-time', 'Subscribe & save 15%').
+    Fulfillment method type. Well-known values: `shipping`, `pickup`. Businesses MAY use additional values.
     """
-    description: Description | None = None
+    line_item_ids: list[str]
     """
-    Supplementary buyer-facing context for the title, describing the way of buying (e.g. 'A fresh bag every month, 15% off'). Terms belong to the policy and amounts to `schedules`.
+    Line item IDs fulfilled via this method.
     """
-    price: Price
+    destinations: list[LocationDestination] | None = None
     """
-    What one unit costs in the current purchase under this option, before quantity, taxes, fees, and fulfillment. `0` means genuinely free. Recurring orders are stated in `schedules`.
+    Business-authored business locations able to fulfill this method. Response-only: the Platform selects one via `selected_destination_id`, never writes one.
     """
-    schedules: list[SubscriptionSchedule] | None = Field(None, min_length=1)
+    selected_destination_id: str | None = None
     """
-    The recurring orders that follow the current purchase, as consecutive schedules in the order they take effect. Present only on an option that results in recurring orders; binding once selected on a cart or checkout line.
+    ID of the selected destination. Accepts any stable, Business-scoped ID the Business recognizes for this method, including Location IDs not yet enumerated in `destinations`.
+    """
+    groups: list[FulfillmentGroup] | None = None
+    """
+    Fulfillment groups for selecting options. Agent sets selected_option_id on groups to choose shipping method.
     """
 
 
@@ -6575,41 +6317,6 @@ class ResponseAskSchema(BaseModel):
     payment_handlers: (
         dict[ReverseDomainName, list[PaymentHandlerBase]] | None
     ) = None
-    """
-    Payment handler registry keyed by reverse-domain name.
-    """
-
-
-class ResponseBookingSchema(BaseModel):
-    """
-    UCP metadata for booking responses.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    version: Version
-    map_order: MapOrder | None = None
-    """
-    Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`).
-    """
-    status: Literal["success", "error"] | None = "success"
-    """
-    Application-level status of the UCP operation.
-    """
-    services: dict[ReverseDomainName, list[ServiceResponseSchema]] | None = None
-    """
-    Service registry keyed by reverse-domain name.
-    """
-    capabilities: (
-        dict[ReverseDomainName, list[CapabilityResponseSchema]] | None
-    ) = None
-    """
-    Capability registry keyed by reverse-domain name.
-    """
-    payment_handlers: dict[
-        ReverseDomainName, list[PaymentHandlerResponseSchema]
-    ]
     """
     Payment handler registry keyed by reverse-domain name.
     """
@@ -6715,41 +6422,6 @@ class ResponseCheckoutSchema(BaseModel):
     payment_handlers: dict[
         ReverseDomainName, list[PaymentHandlerResponseSchema]
     ]
-    """
-    Payment handler registry keyed by reverse-domain name.
-    """
-
-
-class ResponseFeedSchema(BaseModel):
-    """
-    UCP metadata for feed list and manifest documents.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    version: Version
-    map_order: MapOrder | None = None
-    """
-    Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`).
-    """
-    status: Literal["success", "error"] | None = "success"
-    """
-    Application-level status of the UCP operation.
-    """
-    services: dict[ReverseDomainName, list[ServiceBase]] | None = None
-    """
-    Service registry keyed by reverse-domain name.
-    """
-    capabilities: (
-        dict[ReverseDomainName, list[CapabilityResponseSchema]] | None
-    ) = None
-    """
-    Capability registry keyed by reverse-domain name.
-    """
-    payment_handlers: (
-        dict[ReverseDomainName, list[PaymentHandlerBase]] | None
-    ) = None
     """
     Payment handler registry keyed by reverse-domain name.
     """
@@ -7082,7 +6754,7 @@ class Variant(BaseModel):
     """
     list_price: Price | None = None
     """
-    Reference price for comparison display, typically shown as a strikethrough next to `price`, and denominated like `price`. It is not charged and is never part of `totals`; the gap against `price` is a comparison, not a discount. The Business chooses what it is measured against (for example, the price typically charged over a preceding period, or the manufacturer's suggested retail price); what is permitted varies by jurisdiction. `list_price.currency` MUST equal `price.currency`.
+    List price before discounts (for strikethrough display).
     """
     unit_price: UnitPrice | None = None
     """
@@ -7115,20 +6787,6 @@ class Variant(BaseModel):
     seller: VariantSeller | None = Field(None, title="VariantSeller")
     """
     Optional seller context for this variant.
-    """
-
-
-class VariantPurchaseOptions(BaseModel):
-    """
-    The purchase option fields added to a catalog variant.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    purchase_options: list[PurchaseOption] | None = Field(None, min_length=1)
-    """
-    The ways this variant can be bought, in the Business's order of preference. The first is the default, and the variant's `price` is its `price`. Absent when the variant is bought the ordinary way.
     """
 
 
@@ -7240,67 +6898,6 @@ class CartCreateRequest(BaseModel):
     discounts: DiscountsObjectCreateRequest | None = None
 
 
-class CatalogFeedManifest(BaseModel):
-    """
-    Feed manifest whose records are catalog Products. Adds `filters` to the manifest, using the Catalog Search filter vocabulary.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    ucp: ResponseFeedSchema
-    """
-    Declares the UCP version and the capabilities, including extensions, that govern this snapshot and its records. Same envelope as a UCP response.
-    """
-    id: str
-    """
-    The feed's identifier. Equals the `id` of the feed list entry whose `manifest` URL served this document.
-    """
-    format: ReverseDomainName = Field(
-        ...,
-        examples=[
-            "dev.ucp.shopping.catalog.jsonl",
-            "dev.ucp.shopping.catalog.parquet",
-            "com.example.provider.feed.tsv",
-        ],
-    )
-    """
-    Namespaced identifier for the snapshot's record layout, serialization, and compression, defined by an extension declared in `ucp.capabilities`. Applies to every file; record conformance is declared separately by `ucp.capabilities`.
-    """
-    context: Context
-    """
-    Equals the feed list entry's `context`; the manifest is authoritative. The conditions under which every record in the feed was resolved, each member single-valued. The capability that defines the feed's records states which members its feeds use and what each means. For a supplemental feed, its market override: the members it carries replace the base feed's in the feed it yields; empty when it overrides nothing.
-    """
-    extends: str | Extends4 | None = None
-    """
-    Equals the feed list entry's `extends`: the `id` of each base feed this supplemental feed extends, one or more entries that each carry no `extends`. Use an array to extend more than one base feed. Present only for a supplemental feed, whose records are applied to the base records with the same `id`.
-    """
-    generated_at: AwareDatetime
-    """
-    Logical point in time of the snapshot. Every file in the manifest is consistent as of this instant. Strictly increasing per feed; equals the feed list entry's `generated_at` for the current snapshot.
-    """
-    expires_at: AwareDatetime
-    """
-    Time after which the Business no longer guarantees that the manifest and its files remain retrievable. Retention, not validity: a snapshot does not become wrong at `expires_at`; it may become unavailable.
-    """
-    files: list[FeedFile] = Field(..., min_length=1)
-    """
-    Flat list of the files that together make up this snapshot; a single file is a one-element list. All files are mutually consistent as of `generated_at`, and the Business publishes every file before publishing the manifest that references it. A Platform that cannot retrieve every file does not treat the snapshot as complete.
-    """
-    links: list[Link] | None = None
-    """
-    Links to terms and policies governing the Platform's use of this snapshot's records.
-    """
-    messages: list[Message] | None = None
-    """
-    Errors, warnings, or informational messages about this snapshot.
-    """
-    filters: SearchFilters | None = None
-    """
-    Row-inclusion predicates the Business applied when generating this snapshot, using the same names and semantics as Catalog Search filters. Absent means no filter was applied.
-    """
-
-
 class CheckoutCompleteRequest(BaseModel):
     """
     Request payload to complete a Checkout. Base checkout schema. Extensions compose onto this using allOf.
@@ -7319,10 +6916,14 @@ class CheckoutCompleteRequest(BaseModel):
     """
     Payment details with available and selected payment terms.
     """
+    cart_id: str | None = Field(None, deprecated=True)
+    """
+    Cart ID to convert to checkout. Business MUST use cart contents (line_items, context, buyer) and MUST ignore overlapping fields in checkout payload.
+    """
     ap2: Ap2WithCheckoutMandateCompleteRequest | None = None
 
 
-class CheckoutCreateRequestLineItems(BaseModel):
+class CheckoutCreateRequest(BaseModel):
     """
     Request payload to create a new Checkout. Base checkout schema. Extensions compose onto this using allOf.
     """
@@ -7332,74 +6933,28 @@ class CheckoutCreateRequestLineItems(BaseModel):
     )
     line_items: list[LineItemCreateRequest]
     """
-    List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses.
+    List of line items being checked out.
+    """
+    buyer: BuyerCreateRequest | None = None
+    """
+    Buyer with consent tracking.
+    """
+    context: Context | None = None
+    signals: Signals | None = None
+    attribution: Attribution | None = None
+    payment: PaymentCreateRequest | None = None
+    """
+    Payment details with available and selected payment terms.
     """
     cart_id: str | None = None
     """
-    Cart ID for checkout initialization. The Business MUST reject requests using it without negotiated Cart support. Cart contents take precedence over overlapping checkout fields; line_items may be omitted or empty.
-    """
-    buyer: BuyerCreateRequest | None = None
-    """
-    Buyer with consent tracking.
-    """
-    context: Context | None = None
-    signals: Signals | None = None
-    attribution: Attribution | None = None
-    payment: PaymentCreateRequest | None = None
-    """
-    Payment details with available and selected payment terms.
+    Cart ID to convert to checkout. Business MUST use cart contents (line_items, context, buyer) and MUST ignore overlapping fields in checkout payload.
     """
     discounts: DiscountsObjectCreateRequest | None = None
     fulfillment: FulfillmentCreateRequest | None = None
     """
     Fulfillment details.
     """
-
-
-class CheckoutCreateRequestCartId(BaseModel):
-    """
-    Request payload to create a new Checkout. Base checkout schema. Extensions compose onto this using allOf.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    line_items: list[LineItemCreateRequest] | None = None
-    """
-    List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses.
-    """
-    cart_id: str
-    """
-    Cart ID for checkout initialization. The Business MUST reject requests using it without negotiated Cart support. Cart contents take precedence over overlapping checkout fields; line_items may be omitted or empty.
-    """
-    buyer: BuyerCreateRequest | None = None
-    """
-    Buyer with consent tracking.
-    """
-    context: Context | None = None
-    signals: Signals | None = None
-    attribution: Attribution | None = None
-    payment: PaymentCreateRequest | None = None
-    """
-    Payment details with available and selected payment terms.
-    """
-    discounts: DiscountsObjectCreateRequest | None = None
-    fulfillment: FulfillmentCreateRequest | None = None
-    """
-    Fulfillment details.
-    """
-
-
-CheckoutCreateRequest = TypeAliasType(
-    "CheckoutCreateRequest",
-    Annotated[
-        CheckoutCreateRequestLineItems | CheckoutCreateRequestCartId,
-        Field(..., title="CheckoutCreateRequest"),
-    ],
-)
-"""
-Request payload to create a new Checkout. Base checkout schema. Extensions compose onto this using allOf.
-"""
 
 
 Consent = TypeAliasType(
@@ -7451,7 +7006,7 @@ class DetailProduct(BaseModel):
     """
     list_price_range: PriceRange | None = None
     """
-    Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`.
+    List price range before discounts (for strikethrough display).
     """
     media: list[Media] | None = None
     """
@@ -7505,85 +7060,9 @@ class ErrorResponse(BaseModel):
     """
 
 
-class FeedList(BaseModel):
+class FulfillmentLookupVariant(BaseModel):
     """
-    The feed list document served at the capability's `config.endpoint`: the feeds the Business makes available to the calling Platform.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    ucp: ResponseFeedSchema
-    feeds: list[Feed]
-    """
-    Feeds available to the calling Platform. May be empty. The document is provisioned for the caller: an unauthenticated fetch returns the Business's public feeds, if any; an authenticated fetch returns the feeds the Business has provisioned for that Platform. The order of entries carries no meaning, except that a Platform applies supplemental feeds of the same base feed in list order.
-    """
-    messages: list[Message] | None = None
-    """
-    Errors, warnings, or informational messages about the feed list.
-    """
-
-
-class FeedManifest(BaseModel):
-    """
-    The document at a feed entry's `manifest` URL: a complete materialization of one feed as of `generated_at`. Identified by (`id`, `generated_at`); once published, the manifest document does not change, and a correction is a new snapshot with a later `generated_at` and a distinct manifest URL. The manifest is authoritative; the feed list entry is for discovery.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    ucp: ResponseFeedSchema
-    """
-    Declares the UCP version and the capabilities, including extensions, that govern this snapshot and its records. Same envelope as a UCP response.
-    """
-    id: str
-    """
-    The feed's identifier. Equals the `id` of the feed list entry whose `manifest` URL served this document.
-    """
-    format: ReverseDomainName = Field(
-        ...,
-        examples=[
-            "dev.ucp.shopping.catalog.jsonl",
-            "dev.ucp.shopping.catalog.parquet",
-            "com.example.provider.feed.tsv",
-        ],
-    )
-    """
-    Namespaced identifier for the snapshot's record layout, serialization, and compression, defined by an extension declared in `ucp.capabilities`. Applies to every file; record conformance is declared separately by `ucp.capabilities`.
-    """
-    context: Context
-    """
-    Equals the feed list entry's `context`; the manifest is authoritative. The conditions under which every record in the feed was resolved, each member single-valued. The capability that defines the feed's records states which members its feeds use and what each means. For a supplemental feed, its market override: the members it carries replace the base feed's in the feed it yields; empty when it overrides nothing.
-    """
-    extends: str | Extends7 | None = None
-    """
-    Equals the feed list entry's `extends`: the `id` of each base feed this supplemental feed extends, one or more entries that each carry no `extends`. Use an array to extend more than one base feed. Present only for a supplemental feed, whose records are applied to the base records with the same `id`.
-    """
-    generated_at: AwareDatetime
-    """
-    Logical point in time of the snapshot. Every file in the manifest is consistent as of this instant. Strictly increasing per feed; equals the feed list entry's `generated_at` for the current snapshot.
-    """
-    expires_at: AwareDatetime
-    """
-    Time after which the Business no longer guarantees that the manifest and its files remain retrievable. Retention, not validity: a snapshot does not become wrong at `expires_at`; it may become unavailable.
-    """
-    files: list[FeedFile] = Field(..., min_length=1)
-    """
-    Flat list of the files that together make up this snapshot; a single file is a one-element list. All files are mutually consistent as of `generated_at`, and the Business publishes every file before publishing the manifest that references it. A Platform that cannot retrieve every file does not treat the snapshot as complete.
-    """
-    links: list[Link] | None = None
-    """
-    Links to terms and policies governing the Platform's use of this snapshot's records.
-    """
-    messages: list[Message] | None = None
-    """
-    Errors, warnings, or informational messages about this snapshot.
-    """
-
-
-class FulfillmentPurchaseOptionsLookupVariant(BaseModel):
-    """
-    Variant with required correlation metadata for lookup responses.
+    A lookup variant (carrying input correlation) enriched with fulfillment.
     """
 
     model_config = ConfigDict(
@@ -7597,7 +7076,7 @@ class FulfillmentPurchaseOptionsLookupVariant(BaseModel):
     """
     Business-assigned identifier for inventory and fulfillment.
     """
-    barcodes: list[FulfillmentPurchaseOptionsLookupVariantBarcode] | None = None
+    barcodes: list[FulfillmentLookupVariantBarcode] | None = None
     """
     Industry-standard product identifiers for cross-reference and correlation.
     """
@@ -7631,7 +7110,7 @@ class FulfillmentPurchaseOptionsLookupVariant(BaseModel):
     """
     list_price: Price | None = None
     """
-    Reference price for comparison display, typically shown as a strikethrough next to `price`, and denominated like `price`. It is not charged and is never part of `totals`; the gap against `price` is a comparison, not a discount. The Business chooses what it is measured against (for example, the price typically charged over a preceding period, or the manufacturer's suggested retail price); what is permitted varies by jurisdiction. `list_price.currency` MUST equal `price.currency`.
+    List price before discounts (for strikethrough display).
     """
     unit_price: UnitPrice | None = None
     """
@@ -7661,8 +7140,8 @@ class FulfillmentPurchaseOptionsLookupVariant(BaseModel):
     """
     Business-defined custom data extending the standard variant model.
     """
-    seller: FulfillmentPurchaseOptionsLookupVariantSeller | None = Field(
-        None, title="FulfillmentPurchaseOptionsLookupVariantSeller"
+    seller: FulfillmentLookupVariantSeller | None = Field(
+        None, title="FulfillmentLookupVariantSeller"
     )
     """
     Optional seller context for this variant.
@@ -7672,15 +7151,23 @@ class FulfillmentPurchaseOptionsLookupVariant(BaseModel):
     Which request identifiers resolved to this variant, and how. Each entry maps a request ID to its match type.
     """
     fulfillment: CatalogFulfillment | None = None
-    purchase_options: list[PurchaseOption] | None = Field(None, min_length=1)
-    """
-    The ways this variant can be bought, in the Business's order of preference. The first is the default, and the variant's `price` is its `price`. Absent when the variant is bought the ordinary way.
-    """
 
 
-class FulfillmentPurchaseOptionsVariant(BaseModel):
+FulfillmentMethod = TypeAliasType(
+    "FulfillmentMethod",
+    Annotated[
+        PickupMethod | ShippingMethod | FulfillmentMethodBase,
+        Field(..., title="FulfillmentMethod"),
+    ],
+)
+"""
+A fulfillment method with destinations and groups.
+"""
+
+
+class FulfillmentVariant(BaseModel):
     """
-    A purchasable variant of a product with specific option selections.
+    A catalog variant with fulfillment.
     """
 
     model_config = ConfigDict(
@@ -7694,7 +7181,7 @@ class FulfillmentPurchaseOptionsVariant(BaseModel):
     """
     Business-assigned identifier for inventory and fulfillment.
     """
-    barcodes: list[FulfillmentPurchaseOptionsVariantBarcode] | None = None
+    barcodes: list[FulfillmentVariantBarcode] | None = None
     """
     Industry-standard product identifiers for cross-reference and correlation.
     """
@@ -7728,7 +7215,7 @@ class FulfillmentPurchaseOptionsVariant(BaseModel):
     """
     list_price: Price | None = None
     """
-    Reference price for comparison display, typically shown as a strikethrough next to `price`, and denominated like `price`. It is not charged and is never part of `totals`; the gap against `price` is a comparison, not a discount. The Business chooses what it is measured against (for example, the price typically charged over a preceding period, or the manufacturer's suggested retail price); what is permitted varies by jurisdiction. `list_price.currency` MUST equal `price.currency`.
+    List price before discounts (for strikethrough display).
     """
     unit_price: UnitPrice | None = None
     """
@@ -7758,124 +7245,27 @@ class FulfillmentPurchaseOptionsVariant(BaseModel):
     """
     Business-defined custom data extending the standard variant model.
     """
-    seller: FulfillmentPurchaseOptionsVariantSeller | None = Field(
-        None, title="FulfillmentPurchaseOptionsVariantSeller"
+    seller: FulfillmentVariantSeller | None = Field(
+        None, title="FulfillmentVariantSeller"
     )
     """
     Optional seller context for this variant.
     """
     fulfillment: CatalogFulfillment | None = None
-    purchase_options: list[PurchaseOption] | None = Field(None, min_length=1)
-    """
-    The ways this variant can be bought, in the Business's order of preference. The first is the default, and the variant's `price` is its `price`. Absent when the variant is bought the ordinary way.
-    """
 
 
-class LineItem(BaseModel):
-    """
-    Line item object. Expected to use the currency of the parent object.
-    """
-
+class LocationLookupResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    id: str
-    item: Item
-    quantity: int = Field(..., ge=1, le=9007199254740991)
+    ucp: ResponseLocationSchema
+    locations: list[LookupLocation]
     """
-    Always an integer step count. On Platform requests, steps use the item's Business-authoritative sale basis; omitting `item.quantity_unit` makes no assertion and does not imply `each`. On Business responses, `item.quantity_unit` describes the basis; if absent, it encodes the `each` machine identity (`C62`, 0) and `quantity` counts whole items.
+    Locations matching the requested identifiers and refinements. May contain fewer Locations if some identifiers do not resolve or their resolved Locations are filtered out, or more if one identifier resolves to multiple Locations. When multiple identifiers resolve to the same Location, one returned Location carries all corresponding `inputs` entries.
     """
-    totals: list[Total]
+    messages: list[Message] | None = None
     """
-    Line item totals breakdown.
-    """
-    parent_id: str | None = None
-    """
-    Parent line item identifier for any nested structures.
-    """
-    purchase_options: list[PurchaseOption] | None = Field(None, min_length=1)
-    """
-    The ways this line's variant can be bought, priced for this cart or checkout. The selected option's price is the line's `item.price`; the others are indicative.
-    """
-    selected_purchase_option_id: str | None = None
-    """
-    ID of the selected purchase option, one of `purchase_options[].id`. The Business selects the default where the Platform made no choice, and reports any change it makes with a `purchase_option_changed` warning.
-    """
-
-
-class Location(BaseModel):
-    """
-    The full, rich representation of a physical business location. Builds on the Location Summary schema with discovery-centric details such as geographic coordinates, operating hours, timezone, and amenities.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    id: str
-    """
-    Stable, opaque, Business-scoped Location identifier.
-    """
-    name: str
-    """
-    Buyer-facing, Business-owned display name.
-    """
-    address: PostalAddress | None = None
-    """
-    Physical address of the location.
-    """
-    media: list[Media] | None = None
-    """
-    Location media assets (e.g., images, logos, hero banners). First item is the featured media for presentation.
-    """
-    geo: Geo | None = None
-    """
-    Geographic coordinates for the location.
-    """
-    amenities: dict[AmenityType, Amenity] | None = None
-    """
-    Static features, services, or capabilities of the Location, keyed by reverse-domain amenity identifier. Each value provides a buyer-facing description; the key alone defines amenity identity and filter matching.
-    """
-    hours: list[DailyHour] | None = None
-    """
-    Regular weekly operating hours whose day and time values use this Location's canonical local civil-time frame. Multiple entries for the same day support split shifts. An omitted day has no regular interval beginning that day; an interval beginning on the preceding day can carry into it. Omission of the entire `hours` property means the regular schedule is unknown.
-    """
-    exception_hours: list[ExceptionHour] | None = None
-    """
-    Date-specific operating-hour exceptions, including full closures, whose date and time values use this Location's canonical local civil-time frame.
-    """
-    timezone: str | None = None
-    """
-    The Business-owned IANA Time Zone Database identifier (e.g., 'America/New_York') defining this Location's canonical local civil-time frame for all returned schedule day, time, and date fields. The Business does not vary this canonical framing by the requesting Platform's or Buyer's timezone. Required when hours or exception_hours is present.
-    """
-
-
-class LocationDestination(BaseModel):
-    """
-    A business location fulfillment destination. Business-authored and response-only: the Platform selects a location via `selected_destination_id` rather than writing destinations.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    type: Literal["business_location"]
-    """
-    Destination type discriminator. Response-only.
-    """
-    id: str
-    """
-    Stable, opaque, Business-scoped Location identifier.
-    """
-    name: str
-    """
-    Buyer-facing, Business-owned display name.
-    """
-    address: PostalAddress | None = None
-    """
-    Physical address of the location.
-    """
-    media: list[Media] | None = None
-    """
-    Location media assets (e.g., images, logos, hero banners). First item is the featured media for presentation.
+    Errors, warnings, or informational messages about the requested Locations, including `batch_limit_applied` when the Business processes only its configured maximum number of identifiers.
     """
 
 
@@ -7892,82 +7282,6 @@ class LocationSearchResponse(BaseModel):
     messages: list[Message] | None = None
     """
     Errors, warnings, or informational messages about the search results.
-    """
-
-
-class LocationSummary(BaseModel):
-    """
-    A summary of a physical business location.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    id: str
-    """
-    Stable, opaque, Business-scoped Location identifier.
-    """
-    name: str
-    """
-    Buyer-facing, Business-owned display name.
-    """
-    address: PostalAddress | None = None
-    """
-    Physical address of the location.
-    """
-    media: list[Media] | None = None
-    """
-    Location media assets (e.g., images, logos, hero banners). First item is the featured media for presentation.
-    """
-
-
-class LookupLocation(BaseModel):
-    """
-    Location with required correlation metadata for lookup responses.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    id: str
-    """
-    Stable, opaque, Business-scoped Location identifier.
-    """
-    name: str
-    """
-    Buyer-facing, Business-owned display name.
-    """
-    address: PostalAddress | None = None
-    """
-    Physical address of the location.
-    """
-    media: list[Media] | None = None
-    """
-    Location media assets (e.g., images, logos, hero banners). First item is the featured media for presentation.
-    """
-    geo: Geo | None = None
-    """
-    Geographic coordinates for the location.
-    """
-    amenities: dict[AmenityType, Amenity] | None = None
-    """
-    Static features, services, or capabilities of the Location, keyed by reverse-domain amenity identifier. Each value provides a buyer-facing description; the key alone defines amenity identity and filter matching.
-    """
-    hours: list[DailyHour] | None = None
-    """
-    Regular weekly operating hours whose day and time values use this Location's canonical local civil-time frame. Multiple entries for the same day support split shifts. An omitted day has no regular interval beginning that day; an interval beginning on the preceding day can carry into it. Omission of the entire `hours` property means the regular schedule is unknown.
-    """
-    exception_hours: list[ExceptionHour] | None = None
-    """
-    Date-specific operating-hour exceptions, including full closures, whose date and time values use this Location's canonical local civil-time frame.
-    """
-    timezone: str | None = None
-    """
-    The Business-owned IANA Time Zone Database identifier (e.g., 'America/New_York') defining this Location's canonical local civil-time frame for all returned schedule day, time, and date fields. The Business does not vary this canonical framing by the requesting Platform's or Buyer's timezone. Required when hours or exception_hours is present.
-    """
-    inputs: list[LookupLocationInput] = Field(..., min_length=1)
-    """
-    Which request identifiers resolved to this Location. Each entry preserves one identifier exactly as supplied in the request.
     """
 
 
@@ -8021,7 +7335,7 @@ class LookupVariant(BaseModel):
     """
     list_price: Price | None = None
     """
-    Reference price for comparison display, typically shown as a strikethrough next to `price`, and denominated like `price`. It is not charged and is never part of `totals`; the gap against `price` is a comparison, not a discount. The Business chooses what it is measured against (for example, the price typically charged over a preceding period, or the manufacturer's suggested retail price); what is permitted varies by jurisdiction. `list_price.currency` MUST equal `price.currency`.
+    List price before discounts (for strikethrough display).
     """
     unit_price: UnitPrice | None = None
     """
@@ -8086,71 +7400,66 @@ UCP's MCP transport envelope for JSON-RPC tools/call messages. The schema valida
 """
 
 
-class OrderLineItem(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    id: str
+class Order(BaseModel):
     """
-    Line item identifier.
-    """
-    item: Item
-    """
-    Purchased item data, including identity, price, and sale basis.
-    """
-    quantity: OrderLineItemQuantity = Field(..., title="OrderLineItemQuantity")
-    """
-    Tracks the line item's original, current active, and fulfilled quantities. All three values use the same inherited `item.quantity_unit`. When `item.quantity_unit` is absent on an authoritative order response, each step is one whole item (`each`) under the shared default.
-    """
-    totals: list[Total]
-    """
-    Line item totals breakdown.
-    """
-    status: Literal["processing", "partial", "fulfilled", "removed"]
-    """
-    Derived status: removed if quantity.total == 0, fulfilled if quantity.total > 0 and quantity.fulfilled == quantity.total, partial if quantity.total > 0 and quantity.fulfilled > 0, otherwise processing.
-    """
-    parent_id: str | None = None
-    """
-    Parent line item identifier for any nested structures.
-    """
-    purchase_option: PurchaseOption | None = None
-    """
-    The purchase option selected for this line, as it stood at checkout: a historical record, unchanged if the catalog option later changes, whose `id` need not still resolve. Its `price` is the line's `item.price`; its `schedules` are the recurring orders agreed to. Absent when the variant carried none.
-    """
-
-
-class PickupMethod(BaseModel):
-    """
-    A fulfillment method with destinations and groups.
+    Order schema with line items, buyer-facing fulfillment expectations, and event logs.
     """
 
     model_config = ConfigDict(
         extra="allow",
     )
+    ucp: ResponseOrderSchema
     id: str
     """
-    Unique fulfillment method identifier.
+    Unique order identifier.
     """
-    type: Literal["pickup"]
+    label: str | None = None
     """
-    Fulfillment method type. Well-known values: `shipping`, `pickup`. Businesses MAY use additional values.
+    Human-readable label for identifying the order. MUST only be provided by the business.
     """
-    line_item_ids: list[str]
+    checkout_id: str
     """
-    Line item IDs fulfilled via this method.
+    Associated checkout ID for reconciliation.
     """
-    destinations: list[LocationDestination] | None = None
+    permalink_url: AnyUrl
     """
-    Business-authored business locations able to fulfill this method. Response-only: the Platform selects one via `selected_destination_id`, never writes one.
+    Permalink to access the order on merchant site.
     """
-    selected_destination_id: str | None = None
+    line_items: list[OrderLineItem]
     """
-    ID of the selected destination. Accepts any stable, Business-scoped ID the Business recognizes for this method, including Location IDs not yet enumerated in `destinations`.
+    Line items representing what was purchased — can change post-order via edits or exchanges.
     """
-    groups: list[FulfillmentGroup] | None = None
+    fulfillment: OrderFulfillment = Field(..., title="OrderFulfillment")
     """
-    Fulfillment groups for selecting options. Agent sets selected_option_id on groups to choose shipping method.
+    Fulfillment data: buyer expectations and what actually happened.
+    """
+    adjustments: list[Adjustment] | None = None
+    """
+    Post-order events (refunds, returns, credits, disputes, cancellations, etc.) that exist independently of fulfillment.
+    """
+    currency: str
+    """
+    ISO 4217 currency code. MUST match the currency from the originating checkout session.
+    """
+    totals: Totals
+    """
+    Different totals for the order.
+    """
+    policies: list[Policy] | None = None
+    """
+    Snapshot of the policies that applied to the items at checkout, captured on the order as a durable record. `applies_to` targets are relative to the response root.
+    """
+    messages: list[Message] | None = None
+    """
+    Business outcome messages (errors, warnings, informational). Present when the business needs to communicate status or issues to the platform.
+    """
+    attribution: Attribution | None = None
+    """
+    Snapshot of the attribution associated with the originating checkout. Read-only on the order.
+    """
+    payment: OrderPayment | None = None
+    """
+    Payment details for the Order, including the accepted payment term.
     """
 
 
@@ -8192,7 +7501,7 @@ class Product(BaseModel):
     """
     list_price_range: PriceRange | None = None
     """
-    Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`.
+    List price range before discounts (for strikethrough display).
     """
     media: list[Media] | None = None
     """
@@ -8381,64 +7690,27 @@ class Cart(BaseModel):
     discounts: DiscountsObject | None = None
 
 
-CatalogFeedRecord = TypeAliasType(
-    "CatalogFeedRecord",
-    Annotated[Product, Field(..., title="CatalogFeedRecord")],
-)
-"""
-Catalog Product with nested Variants.
-"""
-
-
-FulfillmentDestination = TypeAliasType(
-    "FulfillmentDestination",
-    Annotated[
-        LocationDestination | ShippingDestination | FulfillmentDestinationBase,
-        Field(..., title="FulfillmentDestination"),
-    ],
-)
-"""
-A destination for fulfillment.
-"""
-
-
-class FulfillmentMethodBase(BaseModel):
+class Fulfillment(BaseModel):
     """
-    A fulfillment method with destinations and groups.
+    Container for fulfillment methods and availability.
     """
 
     model_config = ConfigDict(
         extra="allow",
     )
-    id: str
+    methods: list[FulfillmentMethod] | None = None
     """
-    Unique fulfillment method identifier.
+    Fulfillment methods for cart items.
     """
-    type: str
+    available_methods: list[FulfillmentAvailableMethod] | None = None
     """
-    Fulfillment method type. Well-known values: `shipping`, `pickup`. Businesses MAY use additional values.
-    """
-    line_item_ids: list[str]
-    """
-    Line item IDs fulfilled via this method.
-    """
-    destinations: list[FulfillmentDestination] | None = None
-    """
-    Available destinations for this method. In Business responses, each destination carries a `type` and `id`.
-    """
-    selected_destination_id: str | None = None
-    """
-    ID of the selected destination. Accepts any stable, Business-scoped ID the Business recognizes for this method, including Location IDs not yet enumerated in `destinations`.
-    """
-    groups: list[FulfillmentGroup] | None = None
-    """
-    Fulfillment groups for selecting options. Agent sets selected_option_id on groups to choose shipping method.
+    Inventory availability hints.
     """
 
 
-class FulfillmentPurchaseOptionsDetailProduct(BaseModel):
+class FulfillmentDetailProduct(BaseModel):
     """
-    A product in a get_product response, extended with effective selections and availability signals on option values.
+    A get_product detail product (carrying selected/options availability signals) whose variants are fulfillment-enriched. Used by get_product.
     """
 
     model_config = ConfigDict(
@@ -8474,17 +7746,17 @@ class FulfillmentPurchaseOptionsDetailProduct(BaseModel):
     """
     list_price_range: PriceRange | None = None
     """
-    Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`.
+    List price range before discounts (for strikethrough display).
     """
     media: list[Media] | None = None
     """
     Product media (images, videos, 3D models). First item is the featured media for listings.
     """
-    options: list[FulfillmentPurchaseOptionsDetailProductOption] | None = None
+    options: list[FulfillmentDetailProductOption] | None = None
     """
     Product options with availability signals relative to the effective selections.
     """
-    variants: list[FulfillmentPurchaseOptionsVariant] = Field(..., min_length=1)
+    variants: list[FulfillmentVariant] = Field(..., min_length=1)
     """
     Purchasable variants of this product. First item is the featured variant for listings.
     """
@@ -8506,77 +7778,9 @@ class FulfillmentPurchaseOptionsDetailProduct(BaseModel):
     """
 
 
-class FulfillmentPurchaseOptionsLookupProduct(BaseModel):
+class FulfillmentLookupProduct(BaseModel):
     """
-    A product in the catalog with variants and options.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    id: str
-    """
-    Global ID (GID) uniquely identifying this product.
-    """
-    handle: str | None = None
-    """
-    URL-safe slug for SEO-friendly URLs (e.g., 'blue-runner-pro'). Use id for stable API references.
-    """
-    title: str
-    """
-    Product title.
-    """
-    description: Description
-    """
-    Product description in one or more formats.
-    """
-    url: AnyUrl | None = None
-    """
-    Canonical product page URL.
-    """
-    categories: list[Category] | None = None
-    """
-    Product categories with optional taxonomy identifiers.
-    """
-    price_range: PriceRange
-    """
-    Price range across all variants.
-    """
-    list_price_range: PriceRange | None = None
-    """
-    Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`.
-    """
-    media: list[Media] | None = None
-    """
-    Product media (images, videos, 3D models). First item is the featured media for listings.
-    """
-    options: list[ProductOption] | None = None
-    """
-    Product options (Size, Color, etc.).
-    """
-    variants: list[FulfillmentPurchaseOptionsLookupVariant] = Field(
-        ..., min_length=1
-    )
-    """
-    Purchasable variants of this product. First item is the featured variant for listings.
-    """
-    rating: Rating | None = None
-    """
-    Aggregate product rating.
-    """
-    tags: list[str] | None = None
-    """
-    Product tags for categorization and search.
-    """
-    metadata: dict[str, Any] | None = None
-    """
-    Business-defined custom data extending the standard product model.
-    """
-
-
-class FulfillmentPurchaseOptionsProduct(BaseModel):
-    """
-    A product in the catalog with variants and options.
+    A lookup product whose variants are fulfillment-enriched, preserving input correlation. Used by lookup.
     """
 
     model_config = ConfigDict(
@@ -8612,7 +7816,7 @@ class FulfillmentPurchaseOptionsProduct(BaseModel):
     """
     list_price_range: PriceRange | None = None
     """
-    Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`.
+    List price range before discounts (for strikethrough display).
     """
     media: list[Media] | None = None
     """
@@ -8622,7 +7826,7 @@ class FulfillmentPurchaseOptionsProduct(BaseModel):
     """
     Product options (Size, Color, etc.).
     """
-    variants: list[FulfillmentPurchaseOptionsVariant] = Field(..., min_length=1)
+    variants: list[FulfillmentLookupVariant] = Field(..., min_length=1)
     """
     Purchasable variants of this product. First item is the featured variant for listings.
     """
@@ -8640,81 +7844,69 @@ class FulfillmentPurchaseOptionsProduct(BaseModel):
     """
 
 
-class LocationLookupResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    ucp: ResponseLocationSchema
-    locations: list[LookupLocation]
+class FulfillmentProduct(BaseModel):
     """
-    Locations matching the requested identifiers and refinements. May contain fewer Locations if some identifiers do not resolve or their resolved Locations are filtered out, or more if one identifier resolves to multiple Locations. When multiple identifiers resolve to the same Location, one returned Location carries all corresponding `inputs` entries.
-    """
-    messages: list[Message] | None = None
-    """
-    Errors, warnings, or informational messages about the requested Locations, including `batch_limit_applied` when the Business processes only its configured maximum number of identifiers.
-    """
-
-
-class Order(BaseModel):
-    """
-    Order schema with line items, buyer-facing fulfillment expectations, and event logs.
+    A catalog product whose variants are fulfillment-enriched. Used by search.
     """
 
     model_config = ConfigDict(
         extra="allow",
     )
-    ucp: ResponseOrderSchema
     id: str
     """
-    Unique order identifier.
+    Global ID (GID) uniquely identifying this product.
     """
-    label: str | None = None
+    handle: str | None = None
     """
-    Human-readable label for identifying the order. MUST only be provided by the business.
+    URL-safe slug for SEO-friendly URLs (e.g., 'blue-runner-pro'). Use id for stable API references.
     """
-    checkout_id: str
+    title: str
     """
-    Associated checkout ID for reconciliation.
+    Product title.
     """
-    permalink_url: AnyUrl
+    description: Description
     """
-    Permalink to access the order on merchant site.
+    Product description in one or more formats.
     """
-    line_items: list[OrderLineItem]
+    url: AnyUrl | None = None
     """
-    Line items representing what was purchased — can change post-order via edits or exchanges.
+    Canonical product page URL.
     """
-    fulfillment: OrderFulfillment = Field(..., title="OrderFulfillment")
+    categories: list[Category] | None = None
     """
-    Fulfillment data: buyer expectations and what actually happened.
+    Product categories with optional taxonomy identifiers.
     """
-    adjustments: list[Adjustment] | None = None
+    price_range: PriceRange
     """
-    Post-order events (refunds, returns, credits, disputes, cancellations, etc.) that exist independently of fulfillment.
+    Price range across all variants.
     """
-    currency: str
+    list_price_range: PriceRange | None = None
     """
-    ISO 4217 currency code. MUST match the currency from the originating checkout session.
+    List price range before discounts (for strikethrough display).
     """
-    totals: Totals
+    media: list[Media] | None = None
     """
-    Different totals for the order.
+    Product media (images, videos, 3D models). First item is the featured media for listings.
     """
-    policies: list[Policy] | None = None
+    options: list[ProductOption] | None = None
     """
-    Snapshot of the policies that applied to the items at checkout, captured on the order as a durable record. `applies_to` targets are relative to the response root.
+    Product options (Size, Color, etc.).
     """
-    messages: list[Message] | None = None
+    variants: list[FulfillmentVariant] = Field(..., min_length=1)
     """
-    Business outcome messages (errors, warnings, informational). Present when the business needs to communicate status or issues to the platform.
+    Purchasable variants of this product. First item is the featured variant for listings.
     """
-    attribution: Attribution | None = None
+    rating: Rating | None = None
     """
-    Snapshot of the attribution associated with the originating checkout. Read-only on the order.
+    Aggregate product rating.
     """
-    payment: OrderPayment | None = None
+    tags: list[str] | None = None
     """
-    Payment details for the Order, including the accepted payment term.
+    Product tags for categorization and search.
+    """
+    metadata: dict[str, Any] | None = None
+    """
+    Business-defined custom data extending the standard product model.
     """
 
 
@@ -8723,7 +7915,7 @@ class CatalogGetProductResponse(BaseModel):
         extra="allow",
     )
     ucp: ResponseCatalogSchema
-    product: FulfillmentPurchaseOptionsDetailProduct
+    product: FulfillmentDetailProduct
     """
     The requested product with full detail. Singular — this is a single-resource operation.
     """
@@ -8747,7 +7939,7 @@ class CatalogLookupResponse(BaseModel):
         extra="allow",
     )
     ucp: ResponseCatalogSchema
-    products: list[FulfillmentPurchaseOptionsLookupProduct]
+    products: list[FulfillmentLookupProduct]
     """
     Products matching the requested identifiers. May contain fewer items if some identifiers not found, or more if identifiers match multiple products.
     """
@@ -8771,7 +7963,7 @@ class CatalogSearchResponse(BaseModel):
         extra="allow",
     )
     ucp: ResponseCatalogSchema
-    products: list[FulfillmentPurchaseOptionsProduct]
+    products: list[FulfillmentProduct]
     """
     Products matching the search criteria.
     """
@@ -8791,36 +7983,6 @@ class CatalogSearchResponse(BaseModel):
     loyalty: Loyalty | None = None
 
 
-FulfillmentMethod = TypeAliasType(
-    "FulfillmentMethod",
-    Annotated[
-        PickupMethod | ShippingMethod | FulfillmentMethodBase,
-        Field(..., title="FulfillmentMethod"),
-    ],
-)
-"""
-A fulfillment method with destinations and groups.
-"""
-
-
-class Fulfillment(BaseModel):
-    """
-    Container for fulfillment methods and availability.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    methods: list[FulfillmentMethod] | None = None
-    """
-    Fulfillment methods for cart items.
-    """
-    available_methods: list[FulfillmentAvailableMethod] | None = None
-    """
-    Inventory availability hints.
-    """
-
-
 class Checkout(BaseModel):
     """
     Base checkout schema. Extensions compose onto this using allOf.
@@ -8836,7 +7998,7 @@ class Checkout(BaseModel):
     """
     line_items: list[LineItem]
     """
-    List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses.
+    List of line items being checked out.
     """
     buyer: Buyer | None = None
     """
@@ -8895,6 +8057,10 @@ class Checkout(BaseModel):
     order: OrderConfirmation | None = None
     """
     Details about an order created for this checkout session.
+    """
+    cart_id: str | None = None
+    """
+    Cart ID to convert to checkout. Business MUST use cart contents (line_items, context, buyer) and MUST ignore overlapping fields in checkout payload.
     """
     loyalty: Loyalty | None = None
     ap2: Ap2 | None = None
