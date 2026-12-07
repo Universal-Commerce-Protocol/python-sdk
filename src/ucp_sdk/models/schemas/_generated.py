@@ -2464,7 +2464,132 @@ class SelectedPaymentInstrument(BaseModel):
     """
     The billing address associated with this payment method.
     """
+    display: dict[str, Any] | None = None
+    """
+    Display information for this payment instrument. Each payment instrument schema defines its specific display properties, as outlined by the payment handler.
+    """
+    amount: Amount | None = None
+    """
+    Contribution amount for this instrument expressed in ISO 4217 minor units of the containing capability object's `currency`. On request: the platform's requested contribution (omit for open-amount). On response: the actual amount authorized or charged (omitted when not finally processed).
+    """
+    selected: bool | None = None
+    """
+    Whether this instrument is selected by the user.
+    """
+
+
+class SelectedPaymentInstrumentCompleteRequest(BaseModel):
+    """
+    Request payload to complete a SelectedPaymentInstrument. A payment instrument with selection state.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    id: str
+    """
+    A unique identifier for this instrument instance. Typically assigned by the platform for instruments it collects. For a business-owned saved instrument returned on an identity-linked response, this identifier is assigned by the business; the platform MUST treat it as an opaque, business-scoped reference, and the business resolves it server-side when the buyer selects it.
+    """
+    handler_id: str
+    """
+    The unique identifier for the handler instance that produced this instrument. This corresponds to the 'id' field in the Payment Handler definition.
+    """
+    type: str
+    """
+    The broad category of the instrument (e.g., 'card', 'tokenized_card'). Specific schemas will constrain this to a constant value.
+    """
+    billing_address: PostalAddress | None = None
+    """
+    The billing address associated with this payment method.
+    """
     credential: PaymentCredential | None = None
+    """
+    The payment credential for this instrument. Sent from platform to business only; businesses do not return it in responses.
+    """
+    display: dict[str, Any] | None = None
+    """
+    Display information for this payment instrument. Each payment instrument schema defines its specific display properties, as outlined by the payment handler.
+    """
+    amount: Amount | None = None
+    """
+    Contribution amount for this instrument expressed in ISO 4217 minor units of the containing capability object's `currency`. On request: the platform's requested contribution (omit for open-amount). On response: the actual amount authorized or charged (omitted when not finally processed).
+    """
+    selected: bool | None = None
+    """
+    Whether this instrument is selected by the user.
+    """
+
+
+class SelectedPaymentInstrumentCreateRequest(BaseModel):
+    """
+    Request payload to create a new SelectedPaymentInstrument. A payment instrument with selection state.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    id: str
+    """
+    A unique identifier for this instrument instance. Typically assigned by the platform for instruments it collects. For a business-owned saved instrument returned on an identity-linked response, this identifier is assigned by the business; the platform MUST treat it as an opaque, business-scoped reference, and the business resolves it server-side when the buyer selects it.
+    """
+    handler_id: str
+    """
+    The unique identifier for the handler instance that produced this instrument. This corresponds to the 'id' field in the Payment Handler definition.
+    """
+    type: str
+    """
+    The broad category of the instrument (e.g., 'card', 'tokenized_card'). Specific schemas will constrain this to a constant value.
+    """
+    billing_address: PostalAddress | None = None
+    """
+    The billing address associated with this payment method.
+    """
+    credential: PaymentCredential | None = None
+    """
+    The payment credential for this instrument. Sent from platform to business only; businesses do not return it in responses.
+    """
+    display: dict[str, Any] | None = None
+    """
+    Display information for this payment instrument. Each payment instrument schema defines its specific display properties, as outlined by the payment handler.
+    """
+    amount: Amount | None = None
+    """
+    Contribution amount for this instrument expressed in ISO 4217 minor units of the containing capability object's `currency`. On request: the platform's requested contribution (omit for open-amount). On response: the actual amount authorized or charged (omitted when not finally processed).
+    """
+    selected: bool | None = None
+    """
+    Whether this instrument is selected by the user.
+    """
+
+
+class SelectedPaymentInstrumentUpdateRequest(BaseModel):
+    """
+    Request payload to update an existing SelectedPaymentInstrument. A payment instrument with selection state.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    id: str
+    """
+    A unique identifier for this instrument instance. Typically assigned by the platform for instruments it collects. For a business-owned saved instrument returned on an identity-linked response, this identifier is assigned by the business; the platform MUST treat it as an opaque, business-scoped reference, and the business resolves it server-side when the buyer selects it.
+    """
+    handler_id: str
+    """
+    The unique identifier for the handler instance that produced this instrument. This corresponds to the 'id' field in the Payment Handler definition.
+    """
+    type: str
+    """
+    The broad category of the instrument (e.g., 'card', 'tokenized_card'). Specific schemas will constrain this to a constant value.
+    """
+    billing_address: PostalAddress | None = None
+    """
+    The billing address associated with this payment method.
+    """
+    credential: PaymentCredential | None = None
+    """
+    The payment credential for this instrument. Sent from platform to business only; businesses do not return it in responses.
+    """
     display: dict[str, Any] | None = None
     """
     Display information for this payment instrument. Each payment instrument schema defines its specific display properties, as outlined by the payment handler.
@@ -3579,7 +3704,6 @@ class CardPaymentInstrument(BaseModel):
     """
     The billing address associated with this payment method.
     """
-    credential: PaymentCredential | None = None
     display: CardPaymentInstrumentDisplay | None = Field(
         None, title="CardPaymentInstrumentDisplay"
     )
@@ -4884,7 +5008,7 @@ class PaymentCompleteRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    instruments: list[SelectedPaymentInstrument]
+    instruments: list[SelectedPaymentInstrumentCompleteRequest]
     """
     Payment instruments in allocation priority order.
     """
@@ -4898,7 +5022,7 @@ class PaymentCreateRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    instruments: list[SelectedPaymentInstrument] | None = None
+    instruments: list[SelectedPaymentInstrumentCreateRequest] | None = None
     """
     Payment instruments in allocation priority order.
     """
@@ -4928,7 +5052,6 @@ class PaymentInstrument(BaseModel):
     """
     The billing address associated with this payment method.
     """
-    credential: PaymentCredential | None = None
     display: dict[str, Any] | None = None
     """
     Display information for this payment instrument. Each payment instrument schema defines its specific display properties, as outlined by the payment handler.
@@ -4981,7 +5104,7 @@ class PaymentUpdateRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    instruments: list[SelectedPaymentInstrument] | None = None
+    instruments: list[SelectedPaymentInstrumentUpdateRequest] | None = None
     """
     Payment instruments in allocation priority order.
     """

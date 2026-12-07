@@ -2839,9 +2839,6 @@
             "$ref": "#/components/schemas/PostalAddress",
             "description": "The billing address associated with this payment method."
           },
-          "credential": {
-            "$ref": "#/components/schemas/PaymentCredential"
-          },
           "display": {
             "type": "object",
             "description": "Display information for this card payment instrument.",
@@ -9526,7 +9523,7 @@
           "instruments": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SelectedPaymentInstrument"
+              "$ref": "#/components/schemas/SelectedPaymentInstrumentCompleteRequest"
             },
             "description": "Payment instruments in allocation priority order."
           }
@@ -9541,7 +9538,7 @@
           "instruments": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SelectedPaymentInstrument"
+              "$ref": "#/components/schemas/SelectedPaymentInstrumentCreateRequest"
             },
             "description": "Payment instruments in allocation priority order."
           }
@@ -9755,7 +9752,15 @@
         "additionalProperties": true
       },
       "PaymentInstrument": {
+        "required": [
+          "id",
+          "handler_id",
+          "type"
+        ],
         "additionalProperties": true,
+        "title": "PaymentInstrument",
+        "description": "The base definition for any payment instrument. It links the instrument to a specific payment handler.",
+        "type": "object",
         "properties": {
           "id": {
             "type": "string",
@@ -9773,9 +9778,6 @@
             "$ref": "#/components/schemas/PostalAddress",
             "description": "The billing address associated with this payment method."
           },
-          "credential": {
-            "$ref": "#/components/schemas/PaymentCredential"
-          },
           "display": {
             "type": "object",
             "description": "Display information for this payment instrument. Each payment instrument schema defines its specific display properties, as outlined by the payment handler."
@@ -9784,15 +9786,7 @@
             "$ref": "#/components/schemas/Amount",
             "description": "Contribution amount for this instrument expressed in ISO 4217 minor units of the containing capability object's `currency`. On request: the platform's requested contribution (omit for open-amount). On response: the actual amount authorized or charged (omitted when not finally processed)."
           }
-        },
-        "title": "PaymentInstrument",
-        "description": "The base definition for any payment instrument. It links the instrument to a specific payment handler.",
-        "type": "object",
-        "required": [
-          "id",
-          "handler_id",
-          "type"
-        ]
+        }
       },
       "PaymentSchedule": {
         "properties": {
@@ -9916,7 +9910,7 @@
           "instruments": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SelectedPaymentInstrument"
+              "$ref": "#/components/schemas/SelectedPaymentInstrumentUpdateRequest"
             },
             "description": "Payment instruments in allocation priority order."
           },
@@ -11730,8 +11724,140 @@
             "$ref": "#/components/schemas/PostalAddress",
             "description": "The billing address associated with this payment method."
           },
+          "display": {
+            "type": "object",
+            "description": "Display information for this payment instrument. Each payment instrument schema defines its specific display properties, as outlined by the payment handler."
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Amount",
+            "description": "Contribution amount for this instrument expressed in ISO 4217 minor units of the containing capability object's `currency`. On request: the platform's requested contribution (omit for open-amount). On response: the actual amount authorized or charged (omitted when not finally processed)."
+          },
+          "selected": {
+            "type": "boolean",
+            "description": "Whether this instrument is selected by the user."
+          }
+        }
+      },
+      "SelectedPaymentInstrumentCompleteRequest": {
+        "title": "SelectedPaymentInstrumentCompleteRequest",
+        "description": "Request payload to complete a SelectedPaymentInstrument. A payment instrument with selection state.",
+        "required": [
+          "id",
+          "handler_id",
+          "type"
+        ],
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A unique identifier for this instrument instance. Typically assigned by the platform for instruments it collects. For a business-owned saved instrument returned on an identity-linked response, this identifier is assigned by the business; the platform MUST treat it as an opaque, business-scoped reference, and the business resolves it server-side when the buyer selects it."
+          },
+          "handler_id": {
+            "type": "string",
+            "description": "The unique identifier for the handler instance that produced this instrument. This corresponds to the 'id' field in the Payment Handler definition."
+          },
+          "type": {
+            "type": "string",
+            "description": "The broad category of the instrument (e.g., 'card', 'tokenized_card'). Specific schemas will constrain this to a constant value."
+          },
+          "billing_address": {
+            "$ref": "#/components/schemas/PostalAddress",
+            "description": "The billing address associated with this payment method."
+          },
           "credential": {
-            "$ref": "#/components/schemas/PaymentCredential"
+            "$ref": "#/components/schemas/PaymentCredential",
+            "description": "The payment credential for this instrument. Sent from platform to business only; businesses do not return it in responses."
+          },
+          "display": {
+            "type": "object",
+            "description": "Display information for this payment instrument. Each payment instrument schema defines its specific display properties, as outlined by the payment handler."
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Amount",
+            "description": "Contribution amount for this instrument expressed in ISO 4217 minor units of the containing capability object's `currency`. On request: the platform's requested contribution (omit for open-amount). On response: the actual amount authorized or charged (omitted when not finally processed)."
+          },
+          "selected": {
+            "type": "boolean",
+            "description": "Whether this instrument is selected by the user."
+          }
+        }
+      },
+      "SelectedPaymentInstrumentCreateRequest": {
+        "title": "SelectedPaymentInstrumentCreateRequest",
+        "description": "Request payload to create a new SelectedPaymentInstrument. A payment instrument with selection state.",
+        "required": [
+          "id",
+          "handler_id",
+          "type"
+        ],
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A unique identifier for this instrument instance. Typically assigned by the platform for instruments it collects. For a business-owned saved instrument returned on an identity-linked response, this identifier is assigned by the business; the platform MUST treat it as an opaque, business-scoped reference, and the business resolves it server-side when the buyer selects it."
+          },
+          "handler_id": {
+            "type": "string",
+            "description": "The unique identifier for the handler instance that produced this instrument. This corresponds to the 'id' field in the Payment Handler definition."
+          },
+          "type": {
+            "type": "string",
+            "description": "The broad category of the instrument (e.g., 'card', 'tokenized_card'). Specific schemas will constrain this to a constant value."
+          },
+          "billing_address": {
+            "$ref": "#/components/schemas/PostalAddress",
+            "description": "The billing address associated with this payment method."
+          },
+          "credential": {
+            "$ref": "#/components/schemas/PaymentCredential",
+            "description": "The payment credential for this instrument. Sent from platform to business only; businesses do not return it in responses."
+          },
+          "display": {
+            "type": "object",
+            "description": "Display information for this payment instrument. Each payment instrument schema defines its specific display properties, as outlined by the payment handler."
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Amount",
+            "description": "Contribution amount for this instrument expressed in ISO 4217 minor units of the containing capability object's `currency`. On request: the platform's requested contribution (omit for open-amount). On response: the actual amount authorized or charged (omitted when not finally processed)."
+          },
+          "selected": {
+            "type": "boolean",
+            "description": "Whether this instrument is selected by the user."
+          }
+        }
+      },
+      "SelectedPaymentInstrumentUpdateRequest": {
+        "title": "SelectedPaymentInstrumentUpdateRequest",
+        "description": "Request payload to update an existing SelectedPaymentInstrument. A payment instrument with selection state.",
+        "required": [
+          "id",
+          "handler_id",
+          "type"
+        ],
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A unique identifier for this instrument instance. Typically assigned by the platform for instruments it collects. For a business-owned saved instrument returned on an identity-linked response, this identifier is assigned by the business; the platform MUST treat it as an opaque, business-scoped reference, and the business resolves it server-side when the buyer selects it."
+          },
+          "handler_id": {
+            "type": "string",
+            "description": "The unique identifier for the handler instance that produced this instrument. This corresponds to the 'id' field in the Payment Handler definition."
+          },
+          "type": {
+            "type": "string",
+            "description": "The broad category of the instrument (e.g., 'card', 'tokenized_card'). Specific schemas will constrain this to a constant value."
+          },
+          "billing_address": {
+            "$ref": "#/components/schemas/PostalAddress",
+            "description": "The billing address associated with this payment method."
+          },
+          "credential": {
+            "$ref": "#/components/schemas/PaymentCredential",
+            "description": "The payment credential for this instrument. Sent from platform to business only; businesses do not return it in responses."
           },
           "display": {
             "type": "object",
