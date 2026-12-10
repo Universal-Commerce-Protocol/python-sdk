@@ -23,7 +23,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Annotated, Any, Literal
 
-from pydantic import AnyUrl, AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AnyUrl, AwareDatetime, BaseModel, ConfigDict, Field, constr
 from typing_extensions import TypeAliasType
 
 
@@ -564,6 +564,7 @@ ErrorCode = TypeAliasType(
                 "identity_required",
                 "insufficient_scope",
                 "purchase_option_unavailable",
+                "unsupported_relation",
             ],
             title="ErrorCode",
         ),
@@ -655,8 +656,8 @@ Cap on a `basis_points` charge: the charge is at most this amount, in ISO 4217 m
 """
 
 
-Extends5 = TypeAliasType(
-    "Extends5", Annotated[list[str], Field(..., min_length=1)]
+Extends7 = TypeAliasType(
+    "Extends7", Annotated[list[str], Field(..., min_length=1)]
 )
 """
 `id` of each base feed this supplemental feed extends: one or more other entries in this feed list, each of which itself carries no `extends`. Use an array to extend more than one base feed. Present only for a supplemental feed, whose records are applied to the base records with the same `id`. Absent for a feed that stands alone.
@@ -689,7 +690,7 @@ class FeedFile(BaseModel):
     """
 
 
-Extends7 = TypeAliasType("Extends7", Extends4)
+Extends9 = TypeAliasType("Extends9", Extends4)
 
 
 class FulfillmentAvailableMethod(BaseModel):
@@ -973,6 +974,10 @@ InfoCode = TypeAliasType(
                 "signal",
                 "free_shipping",
                 "not_found",
+                "unsupported_reference",
+                "ambiguous_reference",
+                "unsupported_combination",
+                "batch_limit_applied",
             ],
             title="InfoCode",
         ),
@@ -1038,6 +1043,10 @@ class InstrumentGroup(BaseModel):
     max: int | None = Field(1, ge=1)
     """
     Maximum number of instruments allowed from this group. Defaults to 1. MUST be greater than or equal to `min`.
+    """
+    schedule_type: str | None = None
+    """
+    Timing class of the payment schedules this group's instruments may fund, in the vocabulary of a payment schedule's `type`. `immediate` is the only value with defined meaning: the group funds what is due at completion, and an instrument assigned to it is never charged after completion, for any purpose. Absent, the group funds any schedule.
     """
 
 
@@ -2148,6 +2157,10 @@ class PostalAddress(BaseModel):
     """
     Optional. Last name of the contact associated with the address.
     """
+    company: str | None = None
+    """
+    Optional. Name of the company or organization associated with the address.
+    """
     phone_number: str | None = None
     """
     Optional. Phone number of the contact associated with the address.
@@ -2289,6 +2302,62 @@ class Rating(BaseModel):
     count: int | None = Field(None, ge=0)
     """
     Number of reviews contributing to the rating.
+    """
+
+
+class Reference(BaseModel):
+    """
+    One anchor for the request. Carries exactly one anchor kind. This extension defines `id`. Other extensions define further kinds as additional properties and SHOULD name them with reverse-domain keys; a Business advertises the kinds it accepts in `config.relations` and `config.search`. A reference whose kind the Business does not accept is dropped with an informational `unsupported_reference` message.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    id: str | None = Field(None, min_length=1)
+    """
+    Product or variant identifier. Resolution follows Catalog Lookup's supported identifiers.
+    """
+
+
+class ReferenceKindPolicy(BaseModel):
+    """
+    Limits for one anchor kind under one relation or regular search. Extensions that define a kind MAY add kind-specific fields (for example accepted media types and a byte limit for an inline image).
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    max: int | None = Field(1, ge=1)
+    """
+    Maximum references of this kind the Business processes per request. When a request carries more, the Business processes the first `max` in request order and includes an informational `batch_limit_applied` message.
+    """
+
+
+ReferencePolicyReferences = TypeAliasType(
+    "ReferencePolicyReferences",
+    Annotated[
+        dict[constr(min_length=1), ReferenceKindPolicy],
+        Field(..., min_length=1, title="ReferencePolicyReferences"),
+    ],
+)
+"""
+Anchor kinds this Business accepts for this relation or regular search, keyed by kind, each with its limits. Absent means `id` with `max` 1. A kind that is absent is not accepted; a reference of an unlisted kind is dropped with an informational `unsupported_reference` message. Kinds listed together MAY appear together in one request, each bounded by its own `max`.
+"""
+
+
+class ReferencePolicy(BaseModel):
+    """
+    Policy for accepted anchor kinds under one supported relation or regular search. An empty object means the entry accepts `id`, one per request.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    references: ReferencePolicyReferences | None = Field(
+        None, title="ReferencePolicyReferences"
+    )
+    """
+    Anchor kinds this Business accepts for this relation or regular search, keyed by kind, each with its limits. Absent means `id` with `max` 1. A kind that is absent is not accepted; a reference of an unlisted kind is dropped with an informational `unsupported_reference` message. Kinds listed together MAY appear together in one request, each bounded by its own `max`.
     """
 
 
@@ -2652,6 +2721,10 @@ class ShippingDestination(BaseModel):
     """
     Optional. Last name of the contact associated with the address.
     """
+    company: str | None = None
+    """
+    Optional. Name of the company or organization associated with the address.
+    """
     phone_number: str | None = None
     """
     Optional. Phone number of the contact associated with the address.
@@ -2706,6 +2779,10 @@ class ShippingDestinationCreateRequest(BaseModel):
     """
     Optional. Last name of the contact associated with the address.
     """
+    company: str | None = None
+    """
+    Optional. Name of the company or organization associated with the address.
+    """
     phone_number: str | None = None
     """
     Optional. Phone number of the contact associated with the address.
@@ -2759,6 +2836,10 @@ class ShippingDestinationUpdateRequest(BaseModel):
     last_name: str | None = None
     """
     Optional. Last name of the contact associated with the address.
+    """
+    company: str | None = None
+    """
+    Optional. Name of the company or organization associated with the address.
     """
     phone_number: str | None = None
     """
@@ -3517,6 +3598,26 @@ class Binding(BaseModel):
     """
 
 
+class BusinessConfig(BaseModel):
+    """
+    Relations and search reference support this Business advertises.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    search: ReferencePolicy | None = None
+    """
+    Anchor kinds regular search (when `relation` is omitted) accepts as ranking inputs. Absent means regular search accepts no references.
+    """
+    relations: dict[constr(min_length=1), ReferencePolicy] | None = Field(
+        None, min_length=1
+    )
+    """
+    Supported anchored relations, keyed by the value a Platform sends in `relation` (e.g., `similar`, `complementary`, `substitute`). A Platform MUST NOT send a `relation` value absent from this map.
+    """
+
+
 AllowedCombination = TypeAliasType(
     "AllowedCombination",
     Annotated[list[InstrumentGroup], Field(..., min_length=1)],
@@ -3747,6 +3848,74 @@ class CatalogFulfillmentMethod(BaseModel):
     options: list[FulfillmentOptionBase] | None = None
     """
     Representative fulfillment options for this method (e.g. Standard, Express). Without a destination or full cart, a Business SHOULD preview meaningful boundary options (e.g. cheapest, fastest); more specific options are negotiated in Checkout once line items and destination are known.
+    """
+
+
+class CatalogRecommendationsBusinessSchema(BaseModel):
+    """
+    Business declaration for catalog recommendations.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    version: Version
+    """
+    Entity version in YYYY-MM-DD format.
+    """
+    spec: AnyUrl | None = None
+    """
+    URL to human-readable specification document.
+    """
+    schema_: AnyUrl = Field(..., alias="schema")
+    """
+    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+    """
+    id: str | None = None
+    """
+    Unique identifier for this entity instance. Used to disambiguate when multiple instances exist.
+    """
+    config: BusinessConfig
+    """
+    Entity-specific configuration. Structure defined by each entity's schema.
+    """
+    extends: ReverseDomainName | Extends | None = None
+    """
+    Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions.
+    """
+
+
+class CatalogRecommendationsPlatformSchema(BaseModel):
+    """
+    Platform declaration for catalog recommendations. No platform config is required.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    version: Version
+    """
+    Entity version in YYYY-MM-DD format.
+    """
+    spec: AnyUrl
+    """
+    URL to human-readable specification document.
+    """
+    schema_: AnyUrl = Field(..., alias="schema")
+    """
+    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+    """
+    id: str | None = None
+    """
+    Unique identifier for this entity instance. Used to disambiguate when multiple instances exist.
+    """
+    config: dict[str, Any] | None = None
+    """
+    Entity-specific configuration. Structure defined by each entity's schema.
+    """
+    extends: ReverseDomainName | Extends | None = None
+    """
+    Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions.
     """
 
 
@@ -4168,7 +4337,7 @@ class Feed(BaseModel):
     """
     Absolute HTTPS URL of the feed's current manifest. Each snapshot has its own manifest URL, and the document at a manifest URL does not change once published. It may be on any HTTPS origin; it is trusted because the feed list obtained from the Business's declared `config.endpoint` returned it.
     """
-    extends: str | Extends5 | None = None
+    extends: str | Extends7 | None = None
     """
     `id` of each base feed this supplemental feed extends: one or more other entries in this feed list, each of which itself carries no `extends`. Use an array to extend more than one base feed. Present only for a supplemental feed, whose records are applied to the base records with the same `id`. Absent for a feed that stands alone.
     """
@@ -5089,6 +5258,40 @@ class PaymentSplitPaymentsBusinessSchema(BaseModel):
     config: BusinessSplitPaymentsConfig | None = None
     """
     Business split payments configuration
+    """
+    extends: ReverseDomainName | Extends | None = None
+    """
+    Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions.
+    """
+
+
+class PaymentSplitPaymentsResponseSchema(BaseModel):
+    """
+    Split payments capability in checkout responses. May carry the configuration resolved for this checkout.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    version: Version
+    """
+    Entity version in YYYY-MM-DD format.
+    """
+    spec: AnyUrl | None = None
+    """
+    URL to human-readable specification document.
+    """
+    schema_: AnyUrl | None = Field(None, alias="schema")
+    """
+    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+    """
+    id: str | None = None
+    """
+    Unique identifier for this entity instance. Used to disambiguate when multiple instances exist.
+    """
+    config: BusinessSplitPaymentsConfig | None = None
+    """
+    Split payments configuration resolved for this checkout. When present, its `allowed_combinations` are authoritative for this checkout in place of the profile's, and admit only combinations the profile's also admits.
     """
     extends: ReverseDomainName | Extends | None = None
     """
@@ -6115,6 +6318,16 @@ class CatalogSearchRequest(BaseModel):
     attribution: Attribution | None = None
     filters: FulfillmentSearchFilters | None = None
     pagination: PaginationRequest | None = None
+    relation: str | None = Field(
+        None, examples=["similar", "complementary", "substitute"], min_length=1
+    )
+    """
+    Relation the results bear to `references`. Well-known values: `similar`, `complementary`, `substitute`. When omitted, the request is a regular search where `references` (if accepted under `config.search`) act as ranking inputs and anchors are not excluded. A Platform MUST NOT send a `relation` value unless the Business lists it in `config.relations`. A Business MUST NOT ignore `relation`; an unadvertised value yields an `unsupported_relation` error message, never a general search.
+    """
+    references: list[Reference] | None = Field(None, min_length=1)
+    """
+    Anchors for the request. When `relation` is omitted (regular search), they are ranking inputs combined with `query` when the Business supports the combination (otherwise it reports the input it did not use with an informational `unsupported_combination` message), and anchors are not excluded. When `relation` is present, they are the subject: results bear that relation to them and catalog anchors are never returned. Each reference carries one anchor kind; which kinds a Business accepts is advertised in `config.search.references` (when `relation` is omitted) and `config.relations.<relation>.references` (when `relation` is present).
+    """
 
 
 class CheckoutUpdateRequest(BaseModel):
@@ -6677,13 +6890,13 @@ class ResponseAskSchema(BaseModel):
         extra="allow",
     )
     version: Version
+    status: Literal["success"] = "success"
+    """
+    Application-level status of the UCP operation. Defaults to 'success' when omitted.
+    """
     map_order: MapOrder | None = None
     """
     Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`).
-    """
-    status: Literal["success", "error"] | None = "success"
-    """
-    Application-level status of the UCP operation.
     """
     services: dict[ReverseDomainName, list[ServiceBase]] | None = None
     """
@@ -6692,6 +6905,39 @@ class ResponseAskSchema(BaseModel):
     capabilities: (
         dict[ReverseDomainName, list[CapabilityResponseSchema]] | None
     ) = None
+    """
+    Capability registry keyed by reverse-domain name.
+    """
+    payment_handlers: (
+        dict[ReverseDomainName, list[PaymentHandlerBase]] | None
+    ) = None
+    """
+    Payment handler registry keyed by reverse-domain name.
+    """
+
+
+class ResponseBase(BaseModel):
+    """
+    Base UCP metadata for successful resource responses.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    version: Version
+    status: Literal["success"] = "success"
+    """
+    Application-level status of the UCP operation. Defaults to 'success' when omitted.
+    """
+    map_order: MapOrder | None = None
+    """
+    Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`).
+    """
+    services: dict[ReverseDomainName, list[ServiceBase]] | None = None
+    """
+    Service registry keyed by reverse-domain name.
+    """
+    capabilities: dict[ReverseDomainName, list[CapabilityBase]] | None = None
     """
     Capability registry keyed by reverse-domain name.
     """
@@ -6712,13 +6958,13 @@ class ResponseBookingSchema(BaseModel):
         extra="allow",
     )
     version: Version
+    status: Literal["success"] = "success"
+    """
+    Application-level status of the UCP operation. Defaults to 'success' when omitted.
+    """
     map_order: MapOrder | None = None
     """
     Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`).
-    """
-    status: Literal["success", "error"] | None = "success"
-    """
-    Application-level status of the UCP operation.
     """
     services: dict[ReverseDomainName, list[ServiceResponseSchema]] | None = None
     """
@@ -6747,13 +6993,13 @@ class ResponseCartSchema(BaseModel):
         extra="allow",
     )
     version: Version
+    status: Literal["success"] = "success"
+    """
+    Application-level status of the UCP operation. Defaults to 'success' when omitted.
+    """
     map_order: MapOrder | None = None
     """
     Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`).
-    """
-    status: Literal["success", "error"] | None = "success"
-    """
-    Application-level status of the UCP operation.
     """
     services: dict[ReverseDomainName, list[ServiceBase]] | None = None
     """
@@ -6782,13 +7028,13 @@ class ResponseCatalogSchema(BaseModel):
         extra="allow",
     )
     version: Version
+    status: Literal["success"] = "success"
+    """
+    Application-level status of the UCP operation. Defaults to 'success' when omitted.
+    """
     map_order: MapOrder | None = None
     """
     Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`).
-    """
-    status: Literal["success", "error"] | None = "success"
-    """
-    Application-level status of the UCP operation.
     """
     services: dict[ReverseDomainName, list[ServiceBase]] | None = None
     """
@@ -6817,13 +7063,13 @@ class ResponseCheckoutSchema(BaseModel):
         extra="allow",
     )
     version: Version
+    status: Literal["success"] = "success"
+    """
+    Application-level status of the UCP operation. Defaults to 'success' when omitted.
+    """
     map_order: MapOrder | None = None
     """
     Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`).
-    """
-    status: Literal["success", "error"] | None = "success"
-    """
-    Application-level status of the UCP operation.
     """
     services: dict[ReverseDomainName, list[ServiceResponseSchema]] | None = None
     """
@@ -6852,13 +7098,13 @@ class ResponseFeedSchema(BaseModel):
         extra="allow",
     )
     version: Version
+    status: Literal["success"] = "success"
+    """
+    Application-level status of the UCP operation. Defaults to 'success' when omitted.
+    """
     map_order: MapOrder | None = None
     """
     Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`).
-    """
-    status: Literal["success", "error"] | None = "success"
-    """
-    Application-level status of the UCP operation.
     """
     services: dict[ReverseDomainName, list[ServiceBase]] | None = None
     """
@@ -6887,13 +7133,13 @@ class ResponseLocationSchema(BaseModel):
         extra="allow",
     )
     version: Version
+    status: Literal["success"] = "success"
+    """
+    Application-level status of the UCP operation. Defaults to 'success' when omitted.
+    """
     map_order: MapOrder | None = None
     """
     Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`).
-    """
-    status: Literal["success", "error"] | None = "success"
-    """
-    Application-level status of the UCP operation.
     """
     services: dict[ReverseDomainName, list[ServiceBase]] | None = None
     """
@@ -6922,13 +7168,13 @@ class ResponseOrderSchema(BaseModel):
         extra="allow",
     )
     version: Version
+    status: Literal["success"] = "success"
+    """
+    Application-level status of the UCP operation. Defaults to 'success' when omitted.
+    """
     map_order: MapOrder | None = None
     """
     Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`).
-    """
-    status: Literal["success", "error"] | None = "success"
-    """
-    Application-level status of the UCP operation.
     """
     services: dict[ReverseDomainName, list[ServiceBase]] | None = None
     """
@@ -6991,13 +7237,13 @@ class Success(BaseModel):
         extra="allow",
     )
     version: Version
-    map_order: MapOrder | None = None
-    """
-    Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`).
-    """
     status: Literal["success"]
     """
     Application-level status of the UCP operation.
+    """
+    map_order: MapOrder | None = None
+    """
+    Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`).
     """
     services: dict[ReverseDomainName, list[ServiceBase]] | None = None
     """
@@ -7028,10 +7274,6 @@ class UcpBase(BaseModel):
     """
     Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`).
     """
-    status: Literal["success", "error"] | None = "success"
-    """
-    Application-level status of the UCP operation.
-    """
     services: dict[ReverseDomainName, list[ServiceBase]] | None = None
     """
     Service registry keyed by reverse-domain name.
@@ -7060,10 +7302,6 @@ class UcpBusinessSchema(BaseModel):
     map_order: MapOrder | None = None
     """
     Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`).
-    """
-    status: Literal["success", "error"] | None = "success"
-    """
-    Application-level status of the UCP operation.
     """
     services: dict[ReverseDomainName, list[ServiceBusinessSchema]]
     """
@@ -7096,13 +7334,13 @@ class UcpError(BaseModel):
         extra="allow",
     )
     version: Version
-    map_order: MapOrder | None = None
-    """
-    Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`).
-    """
     status: Literal["error"]
     """
     Application-level status of the UCP operation.
+    """
+    map_order: MapOrder | None = None
+    """
+    Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`).
     """
     services: dict[ReverseDomainName, list[ServiceBase]] | None = None
     """
@@ -7132,10 +7370,6 @@ class UcpPlatformSchema(BaseModel):
     map_order: MapOrder | None = None
     """
     Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`).
-    """
-    status: Literal["success", "error"] | None = "success"
-    """
-    Application-level status of the UCP operation.
     """
     services: dict[ReverseDomainName, list[ServicePlatformSchema]]
     """
@@ -7678,7 +7912,7 @@ class FeedManifest(BaseModel):
     """
     Equals the feed list entry's `context`; the manifest is authoritative. The conditions under which every record in the feed was resolved, each member single-valued. The capability that defines the feed's records states which members its feeds use and what each means. For a supplemental feed, its market override: the members it carries replace the base feed's in the feed it yields; empty when it overrides nothing.
     """
-    extends: str | Extends7 | None = None
+    extends: str | Extends9 | None = None
     """
     Equals the feed list entry's `extends`: the `id` of each base feed this supplemental feed extends, one or more entries that each carry no `extends`. Use an array to extend more than one base feed. Present only for a supplemental feed, whose records are applied to the base records with the same `id`.
     """
