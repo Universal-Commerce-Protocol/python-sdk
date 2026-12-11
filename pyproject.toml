@@ -57,6 +57,8 @@ use-type-alias = true
 use-standard-collections = true
 reuse-model = true
 use-title-as-name = true
+# timedelta cannot carry months or years and re-serializes P1M as P30D.
+type-mappings = ["string+duration=string"]
 additional-imports = "pydantic.ConfigDict"
 formatters = ["black", "isort"]
 custom-file-header = """

@@ -159,9 +159,9 @@ closed-schema rules):
    Schema 2020-12, you can validate incoming payloads in memory on every request
    using [`jsonschema`](https://python-jsonschema.readthedocs.io/) (installed
    separately from `ucp-sdk` via `pip install "jsonschema[format-nongpl]"` to
-   enable `uri` and `date-time` format validation via MIT-licensed validators
-   without pulling in GPL dependencies) or OpenAPI ASGI middleware before
-   deserializing into Pydantic DTOs:
+   enable `uri`, `date-time`, and `duration` format validation via permissively
+   licensed validators without pulling in GPL dependencies) or OpenAPI ASGI
+   middleware before deserializing into Pydantic DTOs:
 
 ```python
 from importlib.resources import files
@@ -217,7 +217,8 @@ ucp-schema generate-openapi --profile ./profile.json -o openapi.json
 datamodel-codegen --input openapi.json --input-file-type openapi --openapi-scopes schemas \
     --output merchant_models.py --output-model-type pydantic_v2.BaseModel \
     --enum-field-as-literal all --extra-fields allow --field-constraints \
-    --reuse-model --use-standard-collections --use-title-as-name --use-type-alias
+    --reuse-model --use-standard-collections --use-title-as-name --use-type-alias \
+    --type-mappings string+duration=string
 ```
 
 ```python

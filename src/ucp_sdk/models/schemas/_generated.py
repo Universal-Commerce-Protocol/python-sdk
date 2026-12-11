@@ -20,7 +20,7 @@
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date
 from typing import Annotated, Any, Literal
 
 from pydantic import AnyUrl, AwareDatetime, BaseModel, ConfigDict, Field, constr
@@ -523,7 +523,7 @@ class DiscountsObjectUpdateRequest(BaseModel):
 
 
 Duration = TypeAliasType(
-    "Duration", Annotated[timedelta, Field(..., title="Duration")]
+    "Duration", Annotated[str, Field(..., title="Duration")]
 )
 """
 A length of time as an ISO 8601 duration (RFC 3339 Appendix A grammar) with whole-number components greater than zero: weeks alone, or years, months, and days in that order, optionally followed by `T` and hours, minutes, and seconds in that order, each at most once (e.g., `P30D` is 30 days, `PT30M` is 30 minutes, `P1M` is one month; `T` separates date units from time units, so `M` before it means months and after it minutes). It states a length, not an instant; resolving it to a calendar time is up to the schema that uses it.
@@ -4325,7 +4325,7 @@ class Feed(BaseModel):
     """
     Copy of the referenced manifest's namespaced format identifier. Allows Platforms to skip unsupported formats before fetching the manifest.
     """
-    interval: timedelta
+    interval: str
     """
     Expected cadence between snapshots as an ISO 8601 duration (RFC 3339 Appendix A), e.g. `P1D`, `PT2H`. A positive duration. Advisory: it states the Business's intent, not a guarantee. Platforms are expected to poll no more often than the shortest interval among the feeds they consume unless the Business agrees otherwise.
     """
