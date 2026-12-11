@@ -934,7 +934,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CatalogSearchResponse"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CatalogSearchResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ]
                 }
               }
             }
@@ -1024,7 +1031,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CatalogLookupResponse"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CatalogLookupResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ]
                 }
               }
             }
@@ -1300,7 +1314,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LocationSearchResponse"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/LocationSearchResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ]
                 }
               }
             }
@@ -1390,7 +1411,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LocationLookupResponse"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/LocationLookupResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ]
                 }
               }
             }
@@ -1483,7 +1511,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AskResponse"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AskResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ]
                 }
               }
             }
@@ -2366,6 +2401,31 @@
         "title": "Binding",
         "description": "Binds a credential or token to a specific capability resource. Prevents reuse across different resources.",
         "type": "object",
+        "additionalProperties": true
+      },
+      "BusinessConfig": {
+        "type": "object",
+        "title": "BusinessConfig",
+        "description": "Relations and search reference support this Business advertises.",
+        "minProperties": 1,
+        "properties": {
+          "search": {
+            "$ref": "#/components/schemas/ReferencePolicy",
+            "description": "Anchor kinds regular search (when `relation` is omitted) accepts as ranking inputs. Absent means regular search accepts no references."
+          },
+          "relations": {
+            "type": "object",
+            "description": "Supported anchored relations, keyed by the value a Platform sends in `relation` (e.g., `similar`, `complementary`, `substitute`). A Platform MUST NOT send a `relation` value absent from this map.",
+            "minProperties": 1,
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ReferencePolicy"
+            }
+          }
+        },
         "additionalProperties": true
       },
       "BusinessFulfillmentConfig": {
@@ -3342,6 +3402,107 @@
         "title": "CatalogLookupResponse",
         "additionalProperties": true
       },
+      "CatalogRecommendationsBusinessSchema": {
+        "title": "CatalogRecommendationsBusinessSchema",
+        "description": "Business declaration for catalog recommendations.",
+        "required": [
+          "version",
+          "schema",
+          "config"
+        ],
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version",
+            "description": "Entity version in YYYY-MM-DD format."
+          },
+          "spec": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL to human-readable specification document."
+          },
+          "schema": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for this entity instance. Used to disambiguate when multiple instances exist."
+          },
+          "config": {
+            "$ref": "#/components/schemas/BusinessConfig",
+            "description": "Entity-specific configuration. Structure defined by each entity's schema."
+          },
+          "extends": {
+            "description": "Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReverseDomainName"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReverseDomainName"
+                },
+                "minItems": 1
+              }
+            ]
+          }
+        }
+      },
+      "CatalogRecommendationsPlatformSchema": {
+        "title": "CatalogRecommendationsPlatformSchema",
+        "description": "Platform declaration for catalog recommendations. No platform config is required.",
+        "required": [
+          "version",
+          "spec",
+          "schema"
+        ],
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version",
+            "description": "Entity version in YYYY-MM-DD format."
+          },
+          "spec": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL to human-readable specification document."
+          },
+          "schema": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for this entity instance. Used to disambiguate when multiple instances exist."
+          },
+          "config": {
+            "type": "object",
+            "description": "Entity-specific configuration. Structure defined by each entity's schema.",
+            "additionalProperties": true
+          },
+          "extends": {
+            "description": "Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReverseDomainName"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReverseDomainName"
+                },
+                "minItems": 1
+              }
+            ]
+          }
+        }
+      },
       "CatalogSearchRequest": {
         "type": "object",
         "properties": {
@@ -3363,6 +3524,24 @@
           },
           "pagination": {
             "$ref": "#/components/schemas/PaginationRequest"
+          },
+          "relation": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Relation the results bear to `references`. Well-known values: `similar`, `complementary`, `substitute`. When omitted, the request is a regular search where `references` (if accepted under `config.search`) act as ranking inputs and anchors are not excluded. A Platform MUST NOT send a `relation` value unless the Business lists it in `config.relations`. A Business MUST NOT ignore `relation`; an unadvertised value yields an `unsupported_relation` error message, never a general search.",
+            "examples": [
+              "similar",
+              "complementary",
+              "substitute"
+            ]
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reference"
+            },
+            "minItems": 1,
+            "description": "Anchors for the request. When `relation` is omitted (regular search), they are ranking inputs combined with `query` when the Business supports the combination (otherwise it reports the input it did not use with an informational `unsupported_combination` message), and anchors are not excluded. When `relation` is present, they are the subject: results bear that relation to them and catalog anchors are never returned. Each reference carries one anchor kind; which kinds a Business accepts is advertised in `config.search.references` (when `relation` is omitted) and `config.relations.<relation>.references` (when `relation` is present)."
           }
         },
         "title": "CatalogSearchRequest",
@@ -4647,7 +4826,8 @@
           "eligibility_invalid",
           "identity_required",
           "insufficient_scope",
-          "purchase_option_unavailable"
+          "purchase_option_unavailable",
+          "unsupported_relation"
         ],
         "type": "string",
         "title": "ErrorCode",
@@ -4673,14 +4853,14 @@
             "description": "URL for buyer handoff or session recovery."
           }
         },
-        "additionalProperties": true,
-        "title": "ErrorResponse",
-        "description": "Generic error response when business logic prevents resource creation or failed to retrieve resource. Used when no valid resource can be established.",
-        "type": "object",
         "required": [
           "ucp",
           "messages"
-        ]
+        ],
+        "title": "ErrorResponse",
+        "description": "Generic error response when business logic prevents resource creation or failed to retrieve resource. Used when no valid resource can be established.",
+        "type": "object",
+        "additionalProperties": true
       },
       "ExceptionHour": {
         "additionalProperties": true,
@@ -6754,7 +6934,11 @@
           "identity_optional",
           "signal",
           "free_shipping",
-          "not_found"
+          "not_found",
+          "unsupported_reference",
+          "ambiguous_reference",
+          "unsupported_combination",
+          "batch_limit_applied"
         ],
         "type": "string",
         "title": "InfoCode",
@@ -6825,6 +7009,10 @@
             "minimum": 1,
             "default": 1,
             "description": "Maximum number of instruments allowed from this group. Defaults to 1. MUST be greater than or equal to `min`."
+          },
+          "schedule_type": {
+            "type": "string",
+            "description": "Timing class of the payment schedules this group's instruments may fund, in the vocabulary of a payment schedule's `type`. `immediate` is the only value with defined meaning: the group funds what is due at completion, and an instrument assigned to it is never charged after completion, for any purpose. Absent, the group funds any schedule."
           }
         },
         "required": [
@@ -9872,6 +10060,54 @@
           }
         }
       },
+      "PaymentSplitPaymentsResponseSchema": {
+        "title": "PaymentSplitPaymentsResponseSchema",
+        "description": "Split payments capability in checkout responses. May carry the configuration resolved for this checkout.",
+        "required": [
+          "version"
+        ],
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version",
+            "description": "Entity version in YYYY-MM-DD format."
+          },
+          "spec": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL to human-readable specification document."
+          },
+          "schema": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for this entity instance. Used to disambiguate when multiple instances exist."
+          },
+          "config": {
+            "$ref": "#/components/schemas/BusinessSplitPaymentsConfig",
+            "description": "Split payments configuration resolved for this checkout. When present, its `allowed_combinations` are authoritative for this checkout in place of the profile's, and admit only combinations the profile's also admits."
+          },
+          "extends": {
+            "description": "Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReverseDomainName"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReverseDomainName"
+                },
+                "minItems": 1
+              }
+            ]
+          }
+        }
+      },
       "PaymentTerm": {
         "properties": {
           "id": {
@@ -10327,6 +10563,10 @@
             "type": "string",
             "description": "Optional. Last name of the contact associated with the address."
           },
+          "company": {
+            "type": "string",
+            "description": "Optional. Name of the company or organization associated with the address."
+          },
           "phone_number": {
             "type": "string",
             "description": "Optional. Phone number of the contact associated with the address."
@@ -10749,6 +10989,60 @@
         "type": "object",
         "additionalProperties": true
       },
+      "Reference": {
+        "type": "object",
+        "title": "Reference",
+        "description": "One anchor for the request. Carries exactly one anchor kind. This extension defines `id`. Other extensions define further kinds as additional properties and SHOULD name them with reverse-domain keys; a Business advertises the kinds it accepts in `config.relations` and `config.search`. A reference whose kind the Business does not accept is dropped with an informational `unsupported_reference` message.",
+        "minProperties": 1,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Product or variant identifier. Resolution follows Catalog Lookup's supported identifiers."
+          }
+        },
+        "additionalProperties": true
+      },
+      "ReferenceKindPolicy": {
+        "type": "object",
+        "title": "ReferenceKindPolicy",
+        "description": "Limits for one anchor kind under one relation or regular search. Extensions that define a kind MAY add kind-specific fields (for example accepted media types and a byte limit for an inline image).",
+        "properties": {
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1,
+            "description": "Maximum references of this kind the Business processes per request. When a request carries more, the Business processes the first `max` in request order and includes an informational `batch_limit_applied` message."
+          }
+        },
+        "additionalProperties": true
+      },
+      "ReferencePolicy": {
+        "type": "object",
+        "title": "ReferencePolicy",
+        "description": "Policy for accepted anchor kinds under one supported relation or regular search. An empty object means the entry accepts `id`, one per request.",
+        "properties": {
+          "references": {
+            "type": "object",
+            "description": "Anchor kinds this Business accepts for this relation or regular search, keyed by kind, each with its limits. Absent means `id` with `max` 1. A kind that is absent is not accepted; a reference of an unlisted kind is dropped with an informational `unsupported_reference` message. Kinds listed together MAY appear together in one request, each bounded by its own `max`.",
+            "minProperties": 1,
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/ReferenceKindPolicy"
+              }
+            },
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ReferenceKindPolicy"
+            },
+            "title": "ReferencePolicyReferences"
+          }
+        },
+        "additionalProperties": true
+      },
       "RequestConstraints": {
         "additionalProperties": false,
         "properties": {
@@ -10828,18 +11122,15 @@
           "version": {
             "$ref": "#/components/schemas/Version"
           },
+          "status": {
+            "type": "string",
+            "const": "success",
+            "default": "success",
+            "description": "Application-level status of the UCP operation. Defaults to 'success' when omitted."
+          },
           "map_order": {
             "$ref": "#/components/schemas/MapOrder",
             "description": "Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`)."
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "success",
-              "error"
-            ],
-            "default": "success",
-            "description": "Application-level status of the UCP operation."
           },
           "services": {
             "type": "object",
@@ -10882,6 +11173,69 @@
           }
         }
       },
+      "ResponseBase": {
+        "description": "Base UCP metadata for successful resource responses.",
+        "required": [
+          "version"
+        ],
+        "title": "ResponseBase",
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "status": {
+            "type": "string",
+            "const": "success",
+            "default": "success",
+            "description": "Application-level status of the UCP operation. Defaults to 'success' when omitted."
+          },
+          "map_order": {
+            "$ref": "#/components/schemas/MapOrder",
+            "description": "Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`)."
+          },
+          "services": {
+            "type": "object",
+            "description": "Service registry keyed by reverse-domain name.",
+            "propertyNames": {
+              "$ref": "#/components/schemas/ReverseDomainName"
+            },
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ServiceBase"
+              }
+            }
+          },
+          "capabilities": {
+            "type": "object",
+            "description": "Capability registry keyed by reverse-domain name.",
+            "propertyNames": {
+              "$ref": "#/components/schemas/ReverseDomainName"
+            },
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/CapabilityBase"
+              }
+            }
+          },
+          "payment_handlers": {
+            "type": "object",
+            "description": "Payment handler registry keyed by reverse-domain name.",
+            "propertyNames": {
+              "$ref": "#/components/schemas/ReverseDomainName"
+            },
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/PaymentHandlerBase"
+              }
+            }
+          }
+        }
+      },
       "ResponseBookingSchema": {
         "title": "ResponseBookingSchema",
         "description": "UCP metadata for booking responses.",
@@ -10895,18 +11249,15 @@
           "version": {
             "$ref": "#/components/schemas/Version"
           },
+          "status": {
+            "type": "string",
+            "const": "success",
+            "default": "success",
+            "description": "Application-level status of the UCP operation. Defaults to 'success' when omitted."
+          },
           "map_order": {
             "$ref": "#/components/schemas/MapOrder",
             "description": "Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`)."
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "success",
-              "error"
-            ],
-            "default": "success",
-            "description": "Application-level status of the UCP operation."
           },
           "services": {
             "type": "object",
@@ -10961,18 +11312,15 @@
           "version": {
             "$ref": "#/components/schemas/Version"
           },
+          "status": {
+            "type": "string",
+            "const": "success",
+            "default": "success",
+            "description": "Application-level status of the UCP operation. Defaults to 'success' when omitted."
+          },
           "map_order": {
             "$ref": "#/components/schemas/MapOrder",
             "description": "Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`)."
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "success",
-              "error"
-            ],
-            "default": "success",
-            "description": "Application-level status of the UCP operation."
           },
           "services": {
             "type": "object",
@@ -11027,18 +11375,15 @@
           "version": {
             "$ref": "#/components/schemas/Version"
           },
+          "status": {
+            "type": "string",
+            "const": "success",
+            "default": "success",
+            "description": "Application-level status of the UCP operation. Defaults to 'success' when omitted."
+          },
           "map_order": {
             "$ref": "#/components/schemas/MapOrder",
             "description": "Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`)."
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "success",
-              "error"
-            ],
-            "default": "success",
-            "description": "Application-level status of the UCP operation."
           },
           "services": {
             "type": "object",
@@ -11094,18 +11439,15 @@
           "version": {
             "$ref": "#/components/schemas/Version"
           },
+          "status": {
+            "type": "string",
+            "const": "success",
+            "default": "success",
+            "description": "Application-level status of the UCP operation. Defaults to 'success' when omitted."
+          },
           "map_order": {
             "$ref": "#/components/schemas/MapOrder",
             "description": "Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`)."
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "success",
-              "error"
-            ],
-            "default": "success",
-            "description": "Application-level status of the UCP operation."
           },
           "services": {
             "type": "object",
@@ -11160,18 +11502,15 @@
           "version": {
             "$ref": "#/components/schemas/Version"
           },
+          "status": {
+            "type": "string",
+            "const": "success",
+            "default": "success",
+            "description": "Application-level status of the UCP operation. Defaults to 'success' when omitted."
+          },
           "map_order": {
             "$ref": "#/components/schemas/MapOrder",
             "description": "Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`)."
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "success",
-              "error"
-            ],
-            "default": "success",
-            "description": "Application-level status of the UCP operation."
           },
           "services": {
             "type": "object",
@@ -11226,18 +11565,15 @@
           "version": {
             "$ref": "#/components/schemas/Version"
           },
+          "status": {
+            "type": "string",
+            "const": "success",
+            "default": "success",
+            "description": "Application-level status of the UCP operation. Defaults to 'success' when omitted."
+          },
           "map_order": {
             "$ref": "#/components/schemas/MapOrder",
             "description": "Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`)."
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "success",
-              "error"
-            ],
-            "default": "success",
-            "description": "Application-level status of the UCP operation."
           },
           "services": {
             "type": "object",
@@ -11292,18 +11628,15 @@
           "version": {
             "$ref": "#/components/schemas/Version"
           },
+          "status": {
+            "type": "string",
+            "const": "success",
+            "default": "success",
+            "description": "Application-level status of the UCP operation. Defaults to 'success' when omitted."
+          },
           "map_order": {
             "$ref": "#/components/schemas/MapOrder",
             "description": "Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`)."
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "success",
-              "error"
-            ],
-            "default": "success",
-            "description": "Application-level status of the UCP operation."
           },
           "services": {
             "type": "object",
@@ -12539,6 +12872,10 @@
             "type": "string",
             "description": "Optional. Last name of the contact associated with the address."
           },
+          "company": {
+            "type": "string",
+            "description": "Optional. Name of the company or organization associated with the address."
+          },
           "phone_number": {
             "type": "string",
             "description": "Optional. Phone number of the contact associated with the address."
@@ -12587,6 +12924,10 @@
           "last_name": {
             "type": "string",
             "description": "Optional. Last name of the contact associated with the address."
+          },
+          "company": {
+            "type": "string",
+            "description": "Optional. Name of the company or organization associated with the address."
           },
           "phone_number": {
             "type": "string",
@@ -12640,6 +12981,10 @@
           "last_name": {
             "type": "string",
             "description": "Optional. Last name of the contact associated with the address."
+          },
+          "company": {
+            "type": "string",
+            "description": "Optional. Name of the company or organization associated with the address."
           },
           "phone_number": {
             "type": "string",
@@ -12909,8 +13254,8 @@
       "Success": {
         "description": "UCP metadata with status 'success'. Use for response branches that carry the expected payload.",
         "required": [
-          "version",
-          "status"
+          "status",
+          "version"
         ],
         "title": "Success",
         "type": "object",
@@ -12919,15 +13264,15 @@
           "version": {
             "$ref": "#/components/schemas/Version"
           },
+          "status": {
+            "type": "string",
+            "const": "success",
+            "description": "Application-level status of the UCP operation.",
+            "default": "success"
+          },
           "map_order": {
             "$ref": "#/components/schemas/MapOrder",
             "description": "Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`)."
-          },
-          "status": {
-            "type": "string",
-            "description": "Application-level status of the UCP operation.",
-            "default": "success",
-            "const": "success"
           },
           "services": {
             "type": "object",
@@ -13234,15 +13579,6 @@
             "$ref": "#/components/schemas/MapOrder",
             "description": "Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`)."
           },
-          "status": {
-            "type": "string",
-            "enum": [
-              "success",
-              "error"
-            ],
-            "default": "success",
-            "description": "Application-level status of the UCP operation."
-          },
           "services": {
             "type": "object",
             "description": "Service registry keyed by reverse-domain name.",
@@ -13306,15 +13642,6 @@
           "map_order": {
             "$ref": "#/components/schemas/MapOrder",
             "description": "Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`)."
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "success",
-              "error"
-            ],
-            "default": "success",
-            "description": "Application-level status of the UCP operation."
           },
           "services": {
             "type": "object",
@@ -13405,8 +13732,8 @@
       "UcpError": {
         "description": "UCP metadata with status 'error'. Use for response branches that carry error information.",
         "required": [
-          "version",
-          "status"
+          "status",
+          "version"
         ],
         "title": "UcpError",
         "type": "object",
@@ -13415,15 +13742,15 @@
           "version": {
             "$ref": "#/components/schemas/Version"
           },
+          "status": {
+            "type": "string",
+            "const": "error",
+            "description": "Application-level status of the UCP operation.",
+            "default": "error"
+          },
           "map_order": {
             "$ref": "#/components/schemas/MapOrder",
             "description": "Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`)."
-          },
-          "status": {
-            "type": "string",
-            "description": "Application-level status of the UCP operation.",
-            "default": "error",
-            "const": "error"
           },
           "services": {
             "type": "object",
@@ -13483,15 +13810,6 @@
           "map_order": {
             "$ref": "#/components/schemas/MapOrder",
             "description": "Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`)."
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "success",
-              "error"
-            ],
-            "default": "success",
-            "description": "Application-level status of the UCP operation."
           },
           "services": {
             "type": "object",
