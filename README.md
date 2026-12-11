@@ -317,7 +317,11 @@ class UcpRestStub:
         body: BaseModel | None = None,
         **kw: Any,
     ) -> Any:
-        data = body.model_dump(mode="json", exclude_none=True) if body else None
+        data = (
+            body.model_dump(mode="json", by_alias=True, exclude_none=True)
+            if body
+            else None
+        )
         resp = self.client.request(method, path.lstrip("/"), json=data, **kw)
         resp.raise_for_status()
         if model not in self._adapters:
