@@ -992,6 +992,29 @@ class PureDtoStructureAndOpennessTest(unittest.TestCase):
         )
 
 
+class DurationModelTest(unittest.TestCase):
+    """Tests that ISO 8601 durations keep the value they were given."""
+
+    def test_durations_round_trip_unchanged(self) -> None:
+        for duration in ("P400D", "P1M", "P1Y2M10D", "P2W", "PT30M"):
+            eligibility = models_module.ReturnEligibility.model_validate(
+                {"type": "window", "duration": duration, "anchor": "delivered"}
+            )
+            dumped = eligibility.model_dump(mode="json", exclude_none=True)
+            self.assertEqual(dumped["duration"], duration)
+        feed = models_module.Feed.model_validate(
+            {
+                "id": "catalog",
+                "context": {},
+                "format": "dev.ucp.shopping.catalog.jsonl",
+                "interval": "P1M",
+                "generated_at": "2026-12-01T00:00:00Z",
+                "manifest": "https://example.com/feeds/catalog/manifest.json",
+            }
+        )
+        self.assertEqual(feed.model_dump(mode="json")["interval"], "P1M")
+
+
 class LockfileAndVersionContractTest(unittest.TestCase):
     """Tests for ucp-lock.json provenance invariants and ucp_sdk.__version__."""
 
