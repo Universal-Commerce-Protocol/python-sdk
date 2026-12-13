@@ -27,52 +27,6 @@ from pydantic import AnyUrl, AwareDatetime, BaseModel, ConfigDict, Field, constr
 from typing_extensions import TypeAliasType
 
 
-class ActionsDeviceDataCollectionConfig(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    payment_instrument_id: str = Field(..., min_length=1)
-    """
-    ID of the payment instrument in the containing Checkout associated with this device data collection Action.
-    """
-    url: AnyUrl
-    """
-    URL for the invisible device data collection surface.
-    """
-
-
-class ActionsDeviceDataCollection(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    config: ActionsDeviceDataCollectionConfig = Field(
-        ..., title="ActionsDeviceDataCollectionConfig"
-    )
-
-
-class ActionsThreeDsChallengeConfig(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    payment_instrument_id: str = Field(..., min_length=1)
-    """
-    ID of the payment instrument in the containing Checkout associated with this 3DS challenge Action.
-    """
-    url: AnyUrl
-    """
-    URL for the buyer-facing 3DS challenge surface.
-    """
-
-
-class ActionsThreeDsChallenge(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    config: ActionsThreeDsChallengeConfig = Field(
-        ..., title="ActionsThreeDsChallengeConfig"
-    )
-
-
 class Amenity(BaseModel):
     """
     Buyer-facing presentation metadata for one amenity identifier. The containing map key, not this metadata, defines amenity identity and filter matching.
@@ -215,40 +169,6 @@ class CardCredential(BaseModel):
     eci_value: str | None = Field(None, examples=["07"])
     """
     Electronic Commerce Indicator / Security Level Indicator provided with network tokens.
-    """
-
-
-class CardPaymentInstrumentDisplay(BaseModel):
-    """
-    Display information for this card payment instrument.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    brand: str | None = None
-    """
-    The card brand/network shown to the buyer (e.g., visa, mastercard, amex). Presentational only.
-    """
-    last_digits: str | None = None
-    """
-    Last 4 digits of the card number.
-    """
-    expiry_month: int | None = None
-    """
-    The month of the card's expiration date (1-12).
-    """
-    expiry_year: int | None = None
-    """
-    The year of the card's expiration date.
-    """
-    description: str | None = None
-    """
-    An optional rich text description of the card to display to the user (e.g., 'Visa ending in 1234, expires 12/2025').
-    """
-    card_art: AnyUrl | None = None
-    """
-    An optional URI to a rich image representing the card (e.g., card art provided by the issuer).
     """
 
 
@@ -664,32 +584,6 @@ Extends7 = TypeAliasType(
 """
 
 
-FeedEndpoint = TypeAliasType(
-    "FeedEndpoint", Annotated[AnyUrl, Field(..., title="FeedEndpoint")]
-)
-"""
-Absolute HTTPS URL from which a Platform fetches the feed list. The operator of this endpoint acts for the Business and may be the Business, its commerce platform, or a delegated feed publisher; the Business declares it in its profile.
-"""
-
-
-class FeedFile(BaseModel):
-    """
-    One file in a snapshot. Encoded per the manifest's `format`.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    url: str
-    """
-    Location of the file: an absolute HTTPS URL, or a reference relative to the manifest's URL. May be on any origin. File URLs SHOULD be immutable; mutable URLs require `digest` in every referring manifest.
-    """
-    digest: str | None = None
-    """
-    RFC 9530 `Content-Digest` dictionary value for the file's bytes as served, e.g. `sha-256=:BASE64:`. Same syntax UCP uses for `Content-Digest` in signing. Optional but recommended for immutable file URLs; required for mutable ones. A Platform MUST verify provided digests, including cached bytes, before treating the snapshot as complete; an unverifiable or mismatched digest leaves it incomplete. It is not a signature and does not establish who published the file.
-    """
-
-
 Extends9 = TypeAliasType("Extends9", Extends4)
 
 
@@ -765,48 +659,6 @@ class FulfillmentDestinationFilter(BaseModel):
 
 class FulfillmentEventLineItem(ExpectationLineItem):
     pass
-
-
-class FulfillmentEvent(BaseModel):
-    """
-    Append-only fulfillment event representing an actual shipment. References line items by ID.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    id: str
-    """
-    Fulfillment event identifier.
-    """
-    occurred_at: AwareDatetime
-    """
-    RFC 3339 timestamp when this fulfillment event occurred.
-    """
-    type: str
-    """
-    Fulfillment event type. Common values include: processing (preparing to ship), shipped (handed to carrier), in_transit (in delivery network), delivered (received by buyer), failed_attempt (delivery attempt failed), canceled (fulfillment canceled), undeliverable (cannot be delivered), returned_to_sender (returned to merchant).
-    """
-    line_items: list[FulfillmentEventLineItem]
-    """
-    Which line items and quantities are fulfilled in this event.
-    """
-    tracking_number: str | None = None
-    """
-    Carrier tracking number (required if type != processing).
-    """
-    tracking_url: AnyUrl | None = None
-    """
-    URL to track this shipment (required if type != processing).
-    """
-    carrier: str | None = None
-    """
-    Carrier name (e.g., 'FedEx', 'USPS').
-    """
-    description: str | None = None
-    """
-    Human-readable description of the shipment status or delivery information (e.g., 'Delivered to front door', 'Out for delivery').
-    """
 
 
 class FulfillmentGroupCreateRequest(BaseModel):
@@ -955,6 +807,14 @@ class Geo(BaseModel):
     """
     WGS 84 longitude in decimal degrees.
     """
+
+
+HttpsUrl = TypeAliasType(
+    "HttpsUrl", Annotated[AnyUrl, Field(..., title="HttpsUrl")]
+)
+"""
+An absolute HTTPS URL. The scheme is case-insensitive.
+"""
 
 
 Id = TypeAliasType("Id", Annotated[str | float | None, Field(..., title="Id")])
@@ -1176,7 +1036,7 @@ class Link(BaseModel):
     """
     Type of link. Well-known values: `privacy_policy`, `terms_of_service`, `refund_policy`, `shipping_policy`, `faq`. Consumers SHOULD handle unknown values gracefully by displaying them using the `title` field or omitting the link.
     """
-    url: AnyUrl
+    url: HttpsUrl
     """
     The actual URL pointing to the content to be displayed.
     """
@@ -1450,7 +1310,7 @@ class MediaBasePreview(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    url: AnyUrl
+    url: HttpsUrl
     """
     URL of the preview image.
     """
@@ -1490,7 +1350,7 @@ class MediaSource(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    url: AnyUrl
+    url: HttpsUrl
     """
     URL to this rendition's file or streaming manifest.
     """
@@ -1534,7 +1394,7 @@ class MediaVideo(BaseModel):
     """
     Media type. Well-known values: `image`, `video`, `external_video`, `model_3d`. A Platform MUST NOT reject the containing object for an unrecognized value; it MAY present the item from `preview` and `name`, or omit it.
     """
-    url: AnyUrl
+    url: HttpsUrl
     """
     A playable rendition of the video: a progressive file or an adaptive-streaming manifest.
     """
@@ -1727,7 +1587,7 @@ class Oauth2Provider(BaseModel):
     """
     Provider mechanism discriminator. 'oauth2' for OAuth 2.0 / OIDC authorization servers. Additional values MAY be defined by future versions; the value is an open string, not a closed enum, so unrecognized types remain valid and are filtered at runtime.
     """
-    auth_url: AnyUrl
+    auth_url: HttpsUrl
     """
     Base URL for authorization server metadata discovery. Platforms resolve metadata via RFC 8414 (/.well-known/oauth-authorization-server) with OIDC fallback (/.well-known/openid-configuration) on 404.
     """
@@ -1771,7 +1631,7 @@ class OrderConfirmation(BaseModel):
     """
     Human-readable label for identifying the order. MUST only be provided by the business.
     """
-    permalink_url: AnyUrl
+    permalink_url: HttpsUrl
     """
     Permalink to access the order on merchant site.
     """
@@ -1807,7 +1667,7 @@ class OrderPlatformSchema(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    webhook_url: AnyUrl
+    webhook_url: HttpsUrl
     """
     URL where merchant sends order lifecycle events (webhooks).
     """
@@ -2115,7 +1975,7 @@ class PolicyBase(BaseModel):
     """
     RFC 9535 JSONPath expressions identifying the nodes this policy applies to, relative to the embedding response root (e.g., `$.line_items[0]` in cart/checkout, `$.products[2]` in catalog). Each target covers the node it names and everything nested under it, so a target on a product also covers its variants. A singular query (RFC 9535 Section 2.3.5.1; name and index selectors only) names a single node; filters, wildcards, and slices match a set. When omitted, the policy applies to the entire response. When policies of the same `type` contest a node, the narrowest target wins and overrides the rest. See the Policies section for how specificity resolves.
     """
-    url: AnyUrl | None = None
+    url: HttpsUrl | None = None
     """
     Optional link to the full policy document.
     """
@@ -2970,7 +2830,7 @@ class SubscriptionPolicy(BaseModel):
     """
     RFC 9535 JSONPath expressions identifying the nodes this policy applies to, relative to the embedding response root (e.g., `$.line_items[0]` in cart/checkout, `$.products[2]` in catalog). Each target covers the node it names and everything nested under it, so a target on a product also covers its variants. A singular query (RFC 9535 Section 2.3.5.1; name and index selectors only) names a single node; filters, wildcards, and slices match a set. When omitted, the policy applies to the entire response. When policies of the same `type` contest a node, the narrowest target wins and overrides the rest. See the Policies section for how specificity resolves.
     """
-    url: AnyUrl | None = None
+    url: HttpsUrl | None = None
     """
     Optional link to the full policy document.
     """
@@ -3077,7 +2937,7 @@ class UcpAgent(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    profile: str
+    profile: HttpsUrl
     """
     Platform profile URI advertised to the business.
     """
@@ -3359,6 +3219,52 @@ class A2aMessageResponse(BaseModel):
     """
     Successful transport result. UCP bindings define the nested result payload.
     """
+
+
+class ActionsDeviceDataCollectionConfig(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    payment_instrument_id: str = Field(..., min_length=1)
+    """
+    ID of the payment instrument in the containing Checkout associated with this device data collection Action.
+    """
+    url: HttpsUrl
+    """
+    URL for the invisible device data collection surface.
+    """
+
+
+class ActionsDeviceDataCollection(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    config: ActionsDeviceDataCollectionConfig = Field(
+        ..., title="ActionsDeviceDataCollectionConfig"
+    )
+
+
+class ActionsThreeDsChallengeConfig(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    payment_instrument_id: str = Field(..., min_length=1)
+    """
+    ID of the payment instrument in the containing Checkout associated with this 3DS challenge Action.
+    """
+    url: HttpsUrl
+    """
+    URL for the buyer-facing 3DS challenge surface.
+    """
+
+
+class ActionsThreeDsChallenge(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    config: ActionsThreeDsChallengeConfig = Field(
+        ..., title="ActionsThreeDsChallengeConfig"
+    )
 
 
 class Actions(BaseModel):
@@ -3657,11 +3563,11 @@ class CapabilityBase(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl | None = Field(None, alias="schema")
+    schema_: HttpsUrl | None = Field(None, alias="schema")
     """
     URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
@@ -3691,11 +3597,11 @@ class CapabilityBusinessSchema(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl = Field(..., alias="schema")
+    schema_: HttpsUrl = Field(..., alias="schema")
     """
     URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
@@ -3725,11 +3631,11 @@ class CapabilityPlatformSchema(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl
+    spec: HttpsUrl
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl = Field(..., alias="schema")
+    schema_: HttpsUrl = Field(..., alias="schema")
     """
     URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
@@ -3759,11 +3665,11 @@ class CapabilityResponseSchema(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl | None = Field(None, alias="schema")
+    schema_: HttpsUrl | None = Field(None, alias="schema")
     """
     URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
@@ -3778,6 +3684,40 @@ class CapabilityResponseSchema(BaseModel):
     extends: ReverseDomainName | Extends | None = None
     """
     Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions.
+    """
+
+
+class CardPaymentInstrumentDisplay(BaseModel):
+    """
+    Display information for this card payment instrument.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    brand: str | None = None
+    """
+    The card brand/network shown to the buyer (e.g., visa, mastercard, amex). Presentational only.
+    """
+    last_digits: str | None = None
+    """
+    Last 4 digits of the card number.
+    """
+    expiry_month: int | None = None
+    """
+    The month of the card's expiration date (1-12).
+    """
+    expiry_year: int | None = None
+    """
+    The year of the card's expiration date.
+    """
+    description: str | None = None
+    """
+    An optional rich text description of the card to display to the user (e.g., 'Visa ending in 1234, expires 12/2025').
+    """
+    card_art: HttpsUrl | None = None
+    """
+    An optional URI to a rich image representing the card (e.g., card art provided by the issuer).
     """
 
 
@@ -3863,11 +3803,11 @@ class CatalogRecommendationsBusinessSchema(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl = Field(..., alias="schema")
+    schema_: HttpsUrl = Field(..., alias="schema")
     """
     URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
@@ -3897,11 +3837,11 @@ class CatalogRecommendationsPlatformSchema(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl
+    spec: HttpsUrl
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl = Field(..., alias="schema")
+    schema_: HttpsUrl = Field(..., alias="schema")
     """
     URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
@@ -4333,7 +4273,7 @@ class Feed(BaseModel):
     """
     Copy of the current manifest's `generated_at`. Strictly increasing per feed. A Platform compares it with the value of the snapshot it holds to decide whether to fetch the manifest.
     """
-    manifest: AnyUrl
+    manifest: HttpsUrl
     """
     Absolute HTTPS URL of the feed's current manifest. Each snapshot has its own manifest URL, and the document at a manifest URL does not change once published. It may be on any HTTPS origin; it is trusted because the feed list obtained from the Business's declared `config.endpoint` returned it.
     """
@@ -4343,15 +4283,30 @@ class Feed(BaseModel):
     """
 
 
-class FeedConfig(BaseModel):
+FeedEndpoint = TypeAliasType(
+    "FeedEndpoint", Annotated[HttpsUrl, Field(..., title="FeedEndpoint")]
+)
+"""
+Absolute HTTPS URL from which a Platform fetches the feed list. The operator of this endpoint acts for the Business and may be the Business, its commerce platform, or a delegated feed publisher; the Business declares it in its profile.
+"""
+
+
+class FeedFile(BaseModel):
     """
-    Business feed endpoint configuration.
+    One file in a snapshot. Encoded per the manifest's `format`.
     """
 
     model_config = ConfigDict(
         extra="allow",
     )
-    endpoint: FeedEndpoint
+    url: HttpsUrl
+    """
+    Absolute HTTPS URL of the file. May be on any HTTPS origin. File URLs SHOULD be immutable; mutable URLs require `digest` in every referring manifest.
+    """
+    digest: str | None = None
+    """
+    RFC 9530 `Content-Digest` dictionary value for the file's bytes as served, e.g. `sha-256=:BASE64:`. Same syntax UCP uses for `Content-Digest` in signing. Optional but recommended for immutable file URLs; required for mutable ones. A Platform MUST verify provided digests, including cached bytes, before treating the snapshot as complete; an unverifiable or mismatched digest leaves it incomplete. It is not a signature and does not establish who published the file.
+    """
 
 
 class FeedPlatformSchema(BaseModel):
@@ -4366,11 +4321,11 @@ class FeedPlatformSchema(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl
+    spec: HttpsUrl
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl = Field(..., alias="schema")
+    schema_: HttpsUrl = Field(..., alias="schema")
     """
     URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
@@ -4400,11 +4355,11 @@ class FeedResponseSchema(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl | None = Field(None, alias="schema")
+    schema_: HttpsUrl | None = Field(None, alias="schema")
     """
     URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
@@ -4434,11 +4389,11 @@ class FulfillmentBusinessSchema(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl = Field(..., alias="schema")
+    schema_: HttpsUrl = Field(..., alias="schema")
     """
     URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
@@ -4453,6 +4408,48 @@ class FulfillmentBusinessSchema(BaseModel):
     extends: ReverseDomainName | Extends | None = None
     """
     Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions.
+    """
+
+
+class FulfillmentEvent(BaseModel):
+    """
+    Append-only fulfillment event representing an actual shipment. References line items by ID.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    id: str
+    """
+    Fulfillment event identifier.
+    """
+    occurred_at: AwareDatetime
+    """
+    RFC 3339 timestamp when this fulfillment event occurred.
+    """
+    type: str
+    """
+    Fulfillment event type. Common values include: processing (preparing to ship), shipped (handed to carrier), in_transit (in delivery network), delivered (received by buyer), failed_attempt (delivery attempt failed), canceled (fulfillment canceled), undeliverable (cannot be delivered), returned_to_sender (returned to merchant).
+    """
+    line_items: list[FulfillmentEventLineItem]
+    """
+    Which line items and quantities are fulfilled in this event.
+    """
+    tracking_number: str | None = None
+    """
+    Carrier tracking number (required if type != processing).
+    """
+    tracking_url: HttpsUrl | None = None
+    """
+    URL to track this shipment (required if type != processing).
+    """
+    carrier: str | None = None
+    """
+    Carrier name (e.g., 'FedEx', 'USPS').
+    """
+    description: str | None = None
+    """
+    Human-readable description of the shipment status or delivery information (e.g., 'Delivered to front door', 'Out for delivery').
     """
 
 
@@ -4534,11 +4531,11 @@ class FulfillmentPlatformSchema(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl
+    spec: HttpsUrl
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl = Field(..., alias="schema")
+    schema_: HttpsUrl = Field(..., alias="schema")
     """
     URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
@@ -4617,11 +4614,11 @@ class IdentityLinkingPlatformSchema(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl
+    spec: HttpsUrl
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl = Field(..., alias="schema")
+    schema_: HttpsUrl = Field(..., alias="schema")
     """
     URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
@@ -4667,7 +4664,7 @@ class Item(BaseModel):
     """
     Pricing basis for this item. On an authoritative Business response, the Business MUST include `unit_price` on every line whose pricing basis differs from its sale basis (for example, priced per pound but sold per `each`); presence on a line marks the rate as transactional rather than display-only. When the pricing basis is the sale basis, `item.price` fully denominates the charge and this field MAY be omitted.
     """
-    image_url: AnyUrl | None = None
+    image_url: HttpsUrl | None = None
     """
     Product image URI.
     """
@@ -4756,7 +4753,7 @@ class LineItemUpdateRequest(BaseModel):
     """
     parent_id: str | None = None
     """
-    Parent line item identifier for any nested structures.
+    Identifier of the parent bundle line item this entry is a component of. Component totals are non-additive and excluded from aggregate totals; line items carrying `parent_id` are ignored in update requests.
     """
     selected_purchase_option_id: str | None = None
     """
@@ -4849,7 +4846,7 @@ class MediaBase(BaseModel):
     """
     Media type. Well-known values: `image`, `video`, `external_video`, `model_3d`. A Platform MUST NOT reject the containing object for an unrecognized value; it MAY present the item from `preview` and `name`, or omit it.
     """
-    url: AnyUrl
+    url: HttpsUrl
     """
     URL of the media resource the Platform renders; interpretation is specialized per `type`.
     """
@@ -4895,7 +4892,7 @@ class MediaExternalVideo(BaseModel):
     """
     Media type. Well-known values: `image`, `video`, `external_video`, `model_3d`. A Platform MUST NOT reject the containing object for an unrecognized value; it MAY present the item from `preview` and `name`, or omit it.
     """
-    url: AnyUrl
+    url: HttpsUrl
     """
     The third-party player the Platform embeds. A video the Business serves as files from any origin, including a CDN, is `video`, not `external_video`.
     """
@@ -4943,7 +4940,7 @@ class MediaImage(BaseModel):
     """
     Media type. Well-known values: `image`, `video`, `external_video`, `model_3d`. A Platform MUST NOT reject the containing object for an unrecognized value; it MAY present the item from `preview` and `name`, or omit it.
     """
-    url: AnyUrl
+    url: HttpsUrl
     """
     A directly displayable image.
     """
@@ -4989,7 +4986,7 @@ class MediaModel3d(BaseModel):
     """
     Media type. Well-known values: `image`, `video`, `external_video`, `model_3d`. A Platform MUST NOT reject the containing object for an unrecognized value; it MAY present the item from `preview` and `name`, or omit it.
     """
-    url: AnyUrl
+    url: HttpsUrl
     """
     The primary model file (e.g. GLB).
     """
@@ -5090,11 +5087,11 @@ class MessageWarning(BaseModel):
     """
     Rendering contract for this warning. 'notice' (default): platform MUST display, MAY dismiss. 'disclosure': platform MUST display in proximity to the path-referenced component, MUST NOT hide or auto-dismiss. See specification for full contract.
     """
-    image_url: AnyUrl | None = None
+    image_url: HttpsUrl | None = None
     """
     URL to a required visual element (e.g., warning symbol, energy class label).
     """
-    url: AnyUrl | None = None
+    url: HttpsUrl | None = None
     """
     Reference URL for more information (e.g., regulatory site, registry entry, policy page).
     """
@@ -5243,11 +5240,11 @@ class PaymentSplitPaymentsBusinessSchema(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl = Field(..., alias="schema")
+    schema_: HttpsUrl = Field(..., alias="schema")
     """
     URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
@@ -5277,11 +5274,11 @@ class PaymentSplitPaymentsResponseSchema(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl | None = Field(None, alias="schema")
+    schema_: HttpsUrl | None = Field(None, alias="schema")
     """
     URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
@@ -5340,11 +5337,11 @@ class PermalinkPlatformSchema(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl
+    spec: HttpsUrl
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl = Field(..., alias="schema")
+    schema_: HttpsUrl = Field(..., alias="schema")
     """
     URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
@@ -5374,11 +5371,11 @@ class PermalinkResponseSchema(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl | None = Field(None, alias="schema")
+    schema_: HttpsUrl | None = Field(None, alias="schema")
     """
     URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
@@ -5508,7 +5505,7 @@ class ReturnPolicy(BaseModel):
     """
     RFC 9535 JSONPath expressions identifying the nodes this policy applies to, relative to the embedding response root (e.g., `$.line_items[0]` in cart/checkout, `$.products[2]` in catalog). Each target covers the node it names and everything nested under it, so a target on a product also covers its variants. A singular query (RFC 9535 Section 2.3.5.1; name and index selectors only) names a single node; filters, wildcards, and slices match a set. When omitted, the policy applies to the entire response. When policies of the same `type` contest a node, the narrowest target wins and overrides the rest. See the Policies section for how specificity resolves.
     """
-    url: AnyUrl | None = None
+    url: HttpsUrl | None = None
     """
     Optional link to the full policy document.
     """
@@ -5538,11 +5535,11 @@ class ServiceBase(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl | None = Field(None, alias="schema")
+    schema_: HttpsUrl | None = Field(None, alias="schema")
     """
     URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
@@ -5558,7 +5555,7 @@ class ServiceBase(BaseModel):
     """
     Transport protocol for this service binding.
     """
-    endpoint: AnyUrl | None = None
+    endpoint: HttpsUrl | None = None
     """
     Endpoint URL for this transport binding.
     """
@@ -5576,11 +5573,11 @@ class ServiceBusinessSchemaRest(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl | None = Field(None, alias="schema")
+    schema_: HttpsUrl | None = Field(None, alias="schema")
     """
     URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
@@ -5596,7 +5593,7 @@ class ServiceBusinessSchemaRest(BaseModel):
     """
     Transport protocol for this service binding.
     """
-    endpoint: AnyUrl
+    endpoint: HttpsUrl
     """
     Endpoint URL for this transport binding.
     """
@@ -5614,11 +5611,11 @@ class ServiceBusinessSchemaMcp(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl | None = Field(None, alias="schema")
+    schema_: HttpsUrl | None = Field(None, alias="schema")
     """
     URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
@@ -5634,7 +5631,7 @@ class ServiceBusinessSchemaMcp(BaseModel):
     """
     Transport protocol for this service binding.
     """
-    endpoint: AnyUrl
+    endpoint: HttpsUrl
     """
     Endpoint URL for this transport binding.
     """
@@ -5652,11 +5649,11 @@ class ServiceBusinessSchemaA2a(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl | None = Field(None, alias="schema")
+    schema_: HttpsUrl | None = Field(None, alias="schema")
     """
     URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
@@ -5672,7 +5669,7 @@ class ServiceBusinessSchemaA2a(BaseModel):
     """
     Transport protocol for this service binding.
     """
-    endpoint: AnyUrl
+    endpoint: HttpsUrl
     """
     Endpoint URL for this transport binding.
     """
@@ -5690,11 +5687,11 @@ class ServiceBusinessSchemaEmbedded(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl | None = Field(None, alias="schema")
+    schema_: HttpsUrl | None = Field(None, alias="schema")
     """
     URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
@@ -5710,7 +5707,7 @@ class ServiceBusinessSchemaEmbedded(BaseModel):
     """
     Transport protocol for this service binding.
     """
-    endpoint: AnyUrl | None = None
+    endpoint: HttpsUrl | None = None
     """
     Endpoint URL for this transport binding.
     """
@@ -5743,11 +5740,11 @@ class ServicePlatformSchemaRest(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl
+    spec: HttpsUrl
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl = Field(..., alias="schema")
+    schema_: HttpsUrl = Field(..., alias="schema")
     """
     URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
@@ -5763,7 +5760,7 @@ class ServicePlatformSchemaRest(BaseModel):
     """
     Transport protocol for this service binding.
     """
-    endpoint: AnyUrl | None = None
+    endpoint: HttpsUrl | None = None
     """
     Endpoint URL for this transport binding.
     """
@@ -5781,11 +5778,11 @@ class ServicePlatformSchemaMcp(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl
+    spec: HttpsUrl
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl = Field(..., alias="schema")
+    schema_: HttpsUrl = Field(..., alias="schema")
     """
     URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
@@ -5801,7 +5798,7 @@ class ServicePlatformSchemaMcp(BaseModel):
     """
     Transport protocol for this service binding.
     """
-    endpoint: AnyUrl | None = None
+    endpoint: HttpsUrl | None = None
     """
     Endpoint URL for this transport binding.
     """
@@ -5819,11 +5816,11 @@ class ServicePlatformSchemaA2a(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl
+    spec: HttpsUrl
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl | None = Field(None, alias="schema")
+    schema_: HttpsUrl | None = Field(None, alias="schema")
     """
     URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
@@ -5839,7 +5836,7 @@ class ServicePlatformSchemaA2a(BaseModel):
     """
     Transport protocol for this service binding.
     """
-    endpoint: AnyUrl | None = None
+    endpoint: HttpsUrl | None = None
     """
     Endpoint URL for this transport binding.
     """
@@ -5857,11 +5854,11 @@ class ServicePlatformSchemaEmbedded(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl
+    spec: HttpsUrl
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl = Field(..., alias="schema")
+    schema_: HttpsUrl = Field(..., alias="schema")
     """
     URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
@@ -5877,7 +5874,7 @@ class ServicePlatformSchemaEmbedded(BaseModel):
     """
     Transport protocol for this service binding.
     """
-    endpoint: AnyUrl | None = None
+    endpoint: HttpsUrl | None = None
     """
     Endpoint URL for this transport binding.
     """
@@ -5910,11 +5907,11 @@ class ServiceResponseSchemaRest(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl | None = Field(None, alias="schema")
+    schema_: HttpsUrl | None = Field(None, alias="schema")
     """
     URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
@@ -5930,7 +5927,7 @@ class ServiceResponseSchemaRest(BaseModel):
     """
     Transport protocol for this service binding.
     """
-    endpoint: AnyUrl | None = None
+    endpoint: HttpsUrl | None = None
     """
     Endpoint URL for this transport binding.
     """
@@ -5948,11 +5945,11 @@ class ServiceResponseSchemaMcp(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl | None = Field(None, alias="schema")
+    schema_: HttpsUrl | None = Field(None, alias="schema")
     """
     URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
@@ -5968,7 +5965,7 @@ class ServiceResponseSchemaMcp(BaseModel):
     """
     Transport protocol for this service binding.
     """
-    endpoint: AnyUrl | None = None
+    endpoint: HttpsUrl | None = None
     """
     Endpoint URL for this transport binding.
     """
@@ -5986,11 +5983,11 @@ class ServiceResponseSchemaA2a(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl | None = Field(None, alias="schema")
+    schema_: HttpsUrl | None = Field(None, alias="schema")
     """
     URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
@@ -6006,7 +6003,7 @@ class ServiceResponseSchemaA2a(BaseModel):
     """
     Transport protocol for this service binding.
     """
-    endpoint: AnyUrl | None = None
+    endpoint: HttpsUrl | None = None
     """
     Endpoint URL for this transport binding.
     """
@@ -6024,11 +6021,11 @@ class ServiceResponseSchemaEmbedded(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl | None = Field(None, alias="schema")
+    schema_: HttpsUrl | None = Field(None, alias="schema")
     """
     URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
@@ -6044,7 +6041,7 @@ class ServiceResponseSchemaEmbedded(BaseModel):
     """
     Transport protocol for this service binding.
     """
-    endpoint: AnyUrl | None = None
+    endpoint: HttpsUrl | None = None
     """
     Endpoint URL for this transport binding.
     """
@@ -6107,11 +6104,11 @@ class UcpEntity(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl | None = Field(None, alias="schema")
+    schema_: HttpsUrl | None = Field(None, alias="schema")
     """
     URL to the machine-readable definition for this entity.
     """
@@ -6428,38 +6425,15 @@ JSON-RPC envelope for UCP Embedded Protocol (EP) messages exchanged between a ho
 """
 
 
-class FeedBusinessSchema(BaseModel):
+class FeedConfig(BaseModel):
     """
-    Business declaration for the feed endpoint.
+    Business feed endpoint configuration.
     """
 
     model_config = ConfigDict(
         extra="allow",
     )
-    version: Version
-    """
-    Entity version in YYYY-MM-DD format.
-    """
-    spec: AnyUrl | None = None
-    """
-    URL to human-readable specification document.
-    """
-    schema_: AnyUrl = Field(..., alias="schema")
-    """
-    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-    """
-    id: str | None = None
-    """
-    Unique identifier for this entity instance. Used to disambiguate when multiple instances exist.
-    """
-    config: FeedConfig
-    """
-    Entity-specific configuration. Structure defined by each entity's schema.
-    """
-    extends: ReverseDomainName | Extends | None = None
-    """
-    Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions.
-    """
+    endpoint: FeedEndpoint
 
 
 class FulfillmentCreateRequest(BaseModel):
@@ -6532,11 +6506,11 @@ class IdentityLinkingBusinessSchema(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl = Field(..., alias="schema")
+    schema_: HttpsUrl = Field(..., alias="schema")
     """
     URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
@@ -6673,11 +6647,11 @@ class PaymentHandlerBase(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl | None = Field(None, alias="schema")
+    schema_: HttpsUrl | None = Field(None, alias="schema")
     """
     URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
     """
@@ -6709,11 +6683,11 @@ class PaymentHandlerBusinessSchema(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl | None = Field(None, alias="schema")
+    schema_: HttpsUrl | None = Field(None, alias="schema")
     """
     URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
     """
@@ -6745,11 +6719,11 @@ class PaymentHandlerPlatformSchema(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl
+    spec: HttpsUrl
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl = Field(..., alias="schema")
+    schema_: HttpsUrl = Field(..., alias="schema")
     """
     URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
     """
@@ -6781,11 +6755,11 @@ class PaymentHandlerResponseSchema(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl | None = Field(None, alias="schema")
+    schema_: HttpsUrl | None = Field(None, alias="schema")
     """
     URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
     """
@@ -6817,11 +6791,11 @@ class PermalinkBusinessSchema(BaseModel):
     """
     Entity version in YYYY-MM-DD format.
     """
-    spec: AnyUrl | None = None
+    spec: HttpsUrl | None = None
     """
     URL to human-readable specification document.
     """
-    schema_: AnyUrl = Field(..., alias="schema")
+    schema_: HttpsUrl = Field(..., alias="schema")
     """
     URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
     """
@@ -7319,7 +7293,7 @@ class UcpBusinessSchema(BaseModel):
     """
     Payment handler registry keyed by reverse-domain name.
     """
-    supported_versions: dict[Version, AnyUrl] | None = None
+    supported_versions: dict[Version, HttpsUrl] | None = None
     """
     Previous protocol versions this business supports, mapped to profile URIs. Businesses that support older protocol versions SHOULD advertise each version and link to its profile. Each URI points to a complete, self-contained profile for that version. When omitted, only `version` is supported.
     """
@@ -7421,7 +7395,7 @@ class Variant(BaseModel):
     """
     Variant description in one or more formats.
     """
-    url: AnyUrl | None = None
+    url: HttpsUrl | None = None
     """
     Canonical variant page URL.
     """
@@ -7794,7 +7768,7 @@ class DetailProduct(BaseModel):
     """
     Product description in one or more formats.
     """
-    url: AnyUrl | None = None
+    url: HttpsUrl | None = None
     """
     Canonical product page URL.
     """
@@ -7856,9 +7830,43 @@ class ErrorResponse(BaseModel):
     """
     Array of messages describing why the operation failed.
     """
-    continue_url: AnyUrl | None = None
+    continue_url: HttpsUrl | None = None
     """
     URL for buyer handoff or session recovery.
+    """
+
+
+class FeedBusinessSchema(BaseModel):
+    """
+    Business declaration for the feed endpoint.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    version: Version
+    """
+    Entity version in YYYY-MM-DD format.
+    """
+    spec: HttpsUrl | None = None
+    """
+    URL to human-readable specification document.
+    """
+    schema_: HttpsUrl = Field(..., alias="schema")
+    """
+    URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+    """
+    id: str | None = None
+    """
+    Unique identifier for this entity instance. Used to disambiguate when multiple instances exist.
+    """
+    config: FeedConfig
+    """
+    Entity-specific configuration. Structure defined by each entity's schema.
+    """
+    extends: ReverseDomainName | Extends | None = None
+    """
+    Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions.
     """
 
 
@@ -7970,7 +7978,7 @@ class FulfillmentPurchaseOptionsLookupVariant(BaseModel):
     """
     Variant description in one or more formats.
     """
-    url: AnyUrl | None = None
+    url: HttpsUrl | None = None
     """
     Canonical variant page URL.
     """
@@ -8067,7 +8075,7 @@ class FulfillmentPurchaseOptionsVariant(BaseModel):
     """
     Variant description in one or more formats.
     """
-    url: AnyUrl | None = None
+    url: HttpsUrl | None = None
     """
     Canonical variant page URL.
     """
@@ -8148,7 +8156,7 @@ class LineItem(BaseModel):
     """
     parent_id: str | None = None
     """
-    Parent line item identifier for any nested structures.
+    Identifier of the parent bundle line item this entry is a component of. Component totals are non-additive and excluded from aggregate totals; line items carrying `parent_id` are ignored in update requests.
     """
     purchase_options: list[PurchaseOption] | None = Field(None, min_length=1)
     """
@@ -8360,7 +8368,7 @@ class LookupVariant(BaseModel):
     """
     Variant description in one or more formats.
     """
-    url: AnyUrl | None = None
+    url: HttpsUrl | None = None
     """
     Canonical variant page URL.
     """
@@ -8469,7 +8477,7 @@ class OrderLineItem(BaseModel):
     """
     parent_id: str | None = None
     """
-    Parent line item identifier for any nested structures.
+    Identifier of the parent bundle line item this entry is a component of. Component totals are non-additive and excluded from order aggregate totals.
     """
     purchase_option: PurchaseOption | None = None
     """
@@ -8535,7 +8543,7 @@ class Product(BaseModel):
     """
     Product description in one or more formats.
     """
-    url: AnyUrl | None = None
+    url: HttpsUrl | None = None
     """
     Canonical product page URL.
     """
@@ -8726,7 +8734,7 @@ class Cart(BaseModel):
     """
     Policies (e.g., return/refund terms) that apply to the items in this cart. `applies_to` targets are relative to the response root; when absent or empty, refer to the URLs in `links[]`.
     """
-    continue_url: AnyUrl | None = None
+    continue_url: HttpsUrl | None = None
     """
     URL for cart handoff and session recovery. Enables sharing and human-in-the-loop flows.
     """
@@ -8817,7 +8825,7 @@ class FulfillmentPurchaseOptionsDetailProduct(BaseModel):
     """
     Product description in one or more formats.
     """
-    url: AnyUrl | None = None
+    url: HttpsUrl | None = None
     """
     Canonical product page URL.
     """
@@ -8887,7 +8895,7 @@ class FulfillmentPurchaseOptionsLookupProduct(BaseModel):
     """
     Product description in one or more formats.
     """
-    url: AnyUrl | None = None
+    url: HttpsUrl | None = None
     """
     Canonical product page URL.
     """
@@ -8955,7 +8963,7 @@ class FulfillmentPurchaseOptionsProduct(BaseModel):
     """
     Product description in one or more formats.
     """
-    url: AnyUrl | None = None
+    url: HttpsUrl | None = None
     """
     Canonical product page URL.
     """
@@ -9033,7 +9041,7 @@ class Order(BaseModel):
     """
     Associated checkout ID for reconciliation.
     """
-    permalink_url: AnyUrl
+    permalink_url: HttpsUrl
     """
     Permalink to access the order on merchant site.
     """
@@ -9241,7 +9249,7 @@ class Checkout(BaseModel):
     """
     RFC 3339 expiry timestamp. Default TTL is 6 hours from creation if not sent.
     """
-    continue_url: AnyUrl | None = None
+    continue_url: HttpsUrl | None = None
     """
     URL for checkout handoff and session recovery. MUST be provided when status is requires_escalation. See specification for format and availability requirements.
     """

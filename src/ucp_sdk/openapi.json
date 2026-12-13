@@ -6,6 +6,18 @@
     "version": "1.0.0",
     "description": "Canonical REST interface for UCP Shopping service. Schema references are logical pointers - actual payload shape is determined by negotiated capabilities.\n\n**Endpoint Resolution:** This spec defines operations only. The base URL MUST be obtained from the merchant's discovery profile at `/.well-known/ucp` under `services[\"dev.ucp.shopping\"][transport=rest].endpoint`. The `{endpoint}` server variable below is a placeholder for tooling compatibility."
   },
+  "security": [
+    {},
+    {
+      "oauth2_bearer": []
+    },
+    {
+      "api_key": []
+    },
+    {
+      "mutual_tls": []
+    }
+  ],
   "paths": {
     "/checkout-sessions": {
       "servers": [
@@ -26,12 +38,6 @@
         "description": "Create a new checkout session.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/authorization"
-          },
-          {
-            "$ref": "#/components/parameters/x_api_key"
-          },
-          {
             "$ref": "#/components/parameters/signature"
           },
           {
@@ -51,12 +57,6 @@
           },
           {
             "$ref": "#/components/parameters/ucp_agent"
-          },
-          {
-            "$ref": "#/components/parameters/content_type"
-          },
-          {
-            "$ref": "#/components/parameters/accept"
           },
           {
             "$ref": "#/components/parameters/accept_language"
@@ -131,12 +131,6 @@
         "description": "Get the latest state of a checkout session.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/authorization"
-          },
-          {
-            "$ref": "#/components/parameters/x_api_key"
-          },
-          {
             "$ref": "#/components/parameters/signature"
           },
           {
@@ -150,12 +144,6 @@
           },
           {
             "$ref": "#/components/parameters/ucp_agent"
-          },
-          {
-            "$ref": "#/components/parameters/content_type"
-          },
-          {
-            "$ref": "#/components/parameters/accept"
           },
           {
             "$ref": "#/components/parameters/accept_language"
@@ -201,12 +189,6 @@
         "description": "Update Checkout is a full replacement operation. A new Update Checkout operation is not permitted while Checkout status is `complete_in_progress`. Duplicate requests remain subject to Replay Protection. If the Business receives a new Update Checkout request in that state, it leaves the Checkout unchanged and returns the current Checkout with a recoverable error Message.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/authorization"
-          },
-          {
-            "$ref": "#/components/parameters/x_api_key"
-          },
-          {
             "$ref": "#/components/parameters/signature"
           },
           {
@@ -226,12 +208,6 @@
           },
           {
             "$ref": "#/components/parameters/ucp_agent"
-          },
-          {
-            "$ref": "#/components/parameters/content_type"
-          },
-          {
-            "$ref": "#/components/parameters/accept"
           },
           {
             "$ref": "#/components/parameters/accept_language"
@@ -306,12 +282,6 @@
         "description": "Place the order",
         "parameters": [
           {
-            "$ref": "#/components/parameters/authorization"
-          },
-          {
-            "$ref": "#/components/parameters/x_api_key"
-          },
-          {
             "$ref": "#/components/parameters/signature"
           },
           {
@@ -331,12 +301,6 @@
           },
           {
             "$ref": "#/components/parameters/ucp_agent"
-          },
-          {
-            "$ref": "#/components/parameters/content_type"
-          },
-          {
-            "$ref": "#/components/parameters/accept"
           },
           {
             "$ref": "#/components/parameters/accept_language"
@@ -411,12 +375,6 @@
         "description": "Cancel a checkout session",
         "parameters": [
           {
-            "$ref": "#/components/parameters/authorization"
-          },
-          {
-            "$ref": "#/components/parameters/x_api_key"
-          },
-          {
             "$ref": "#/components/parameters/signature"
           },
           {
@@ -436,12 +394,6 @@
           },
           {
             "$ref": "#/components/parameters/ucp_agent"
-          },
-          {
-            "$ref": "#/components/parameters/content_type"
-          },
-          {
-            "$ref": "#/components/parameters/accept"
           },
           {
             "$ref": "#/components/parameters/accept_language"
@@ -501,12 +453,6 @@
         "description": "Create a new cart session.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/authorization"
-          },
-          {
-            "$ref": "#/components/parameters/x_api_key"
-          },
-          {
             "$ref": "#/components/parameters/signature"
           },
           {
@@ -526,12 +472,6 @@
           },
           {
             "$ref": "#/components/parameters/ucp_agent"
-          },
-          {
-            "$ref": "#/components/parameters/content_type"
-          },
-          {
-            "$ref": "#/components/parameters/accept"
           },
           {
             "$ref": "#/components/parameters/accept_language"
@@ -606,12 +546,6 @@
         "description": "Get the latest state of a cart session.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/authorization"
-          },
-          {
-            "$ref": "#/components/parameters/x_api_key"
-          },
-          {
             "$ref": "#/components/parameters/signature"
           },
           {
@@ -625,12 +559,6 @@
           },
           {
             "$ref": "#/components/parameters/ucp_agent"
-          },
-          {
-            "$ref": "#/components/parameters/content_type"
-          },
-          {
-            "$ref": "#/components/parameters/accept"
           },
           {
             "$ref": "#/components/parameters/accept_language"
@@ -676,12 +604,6 @@
         "description": "Update a cart session.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/authorization"
-          },
-          {
-            "$ref": "#/components/parameters/x_api_key"
-          },
-          {
             "$ref": "#/components/parameters/signature"
           },
           {
@@ -701,12 +623,6 @@
           },
           {
             "$ref": "#/components/parameters/ucp_agent"
-          },
-          {
-            "$ref": "#/components/parameters/content_type"
-          },
-          {
-            "$ref": "#/components/parameters/accept"
           },
           {
             "$ref": "#/components/parameters/accept_language"
@@ -781,12 +697,6 @@
         "description": "Cancel a cart session. Returns the cart state at time of cancellation.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/authorization"
-          },
-          {
-            "$ref": "#/components/parameters/x_api_key"
-          },
-          {
             "$ref": "#/components/parameters/signature"
           },
           {
@@ -806,12 +716,6 @@
           },
           {
             "$ref": "#/components/parameters/ucp_agent"
-          },
-          {
-            "$ref": "#/components/parameters/content_type"
-          },
-          {
-            "$ref": "#/components/parameters/accept"
           },
           {
             "$ref": "#/components/parameters/accept_language"
@@ -871,12 +775,6 @@
         "description": "Search for products in the business's catalog.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/authorization"
-          },
-          {
-            "$ref": "#/components/parameters/x_api_key"
-          },
-          {
             "$ref": "#/components/parameters/signature"
           },
           {
@@ -893,12 +791,6 @@
           },
           {
             "$ref": "#/components/parameters/ucp_agent"
-          },
-          {
-            "$ref": "#/components/parameters/content_type"
-          },
-          {
-            "$ref": "#/components/parameters/accept"
           },
           {
             "$ref": "#/components/parameters/accept_language"
@@ -968,12 +860,6 @@
         "description": "Lookup one or more products by ID with explicit market context. Supports batch lookups of multiple items in a single request.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/authorization"
-          },
-          {
-            "$ref": "#/components/parameters/x_api_key"
-          },
-          {
             "$ref": "#/components/parameters/signature"
           },
           {
@@ -990,12 +876,6 @@
           },
           {
             "$ref": "#/components/parameters/ucp_agent"
-          },
-          {
-            "$ref": "#/components/parameters/content_type"
-          },
-          {
-            "$ref": "#/components/parameters/accept"
           },
           {
             "$ref": "#/components/parameters/accept_language"
@@ -1066,15 +946,20 @@
       ],
       "get": {
         "operationId": "get_order",
+        "security": [
+          {
+            "oauth2_bearer": []
+          },
+          {
+            "api_key": []
+          },
+          {
+            "mutual_tls": []
+          }
+        ],
         "summary": "Get Order",
-        "description": "Get the current state of an order. Returns the full order entity as a current-state snapshot. The business verifies the requesting platform created the checkout that produced this order.",
+        "description": "Get the current state of an order. Returns the full order entity as a current-state snapshot. The business MUST authenticate requests using any supported UCP mechanism (API key, OAuth 2.0, mutual TLS, or RFC 9421 HTTP Message Signatures via `Signature` and `Signature-Input` below).",
         "parameters": [
-          {
-            "$ref": "#/components/parameters/authorization"
-          },
-          {
-            "$ref": "#/components/parameters/x_api_key"
-          },
           {
             "$ref": "#/components/parameters/signature"
           },
@@ -1089,12 +974,6 @@
           },
           {
             "$ref": "#/components/parameters/ucp_agent"
-          },
-          {
-            "$ref": "#/components/parameters/content_type"
-          },
-          {
-            "$ref": "#/components/parameters/accept"
           },
           {
             "$ref": "#/components/parameters/accept_language"
@@ -1154,12 +1033,6 @@
         "description": "Retrieve complete product detail by identifier. Returns a singular product with a relevant set of variants, exact pricing, and real-time availability. Supports interactive option selection via `selected` and `preferences` parameters for variant narrowing and availability signals.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/authorization"
-          },
-          {
-            "$ref": "#/components/parameters/x_api_key"
-          },
-          {
             "$ref": "#/components/parameters/signature"
           },
           {
@@ -1176,12 +1049,6 @@
           },
           {
             "$ref": "#/components/parameters/ucp_agent"
-          },
-          {
-            "$ref": "#/components/parameters/content_type"
-          },
-          {
-            "$ref": "#/components/parameters/accept"
           },
           {
             "$ref": "#/components/parameters/accept_language"
@@ -1251,12 +1118,6 @@
         "description": "Search for physical locations using query text, explicit spatial relations, and structured filters.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/authorization"
-          },
-          {
-            "$ref": "#/components/parameters/x_api_key"
-          },
-          {
             "$ref": "#/components/parameters/signature"
           },
           {
@@ -1273,12 +1134,6 @@
           },
           {
             "$ref": "#/components/parameters/ucp_agent"
-          },
-          {
-            "$ref": "#/components/parameters/content_type"
-          },
-          {
-            "$ref": "#/components/parameters/accept"
           },
           {
             "$ref": "#/components/parameters/accept_language"
@@ -1348,12 +1203,6 @@
         "description": "Lookup one or more physical Locations by supported identifiers, optionally refined by explicit spatial relations and structured filters.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/authorization"
-          },
-          {
-            "$ref": "#/components/parameters/x_api_key"
-          },
-          {
             "$ref": "#/components/parameters/signature"
           },
           {
@@ -1370,12 +1219,6 @@
           },
           {
             "$ref": "#/components/parameters/ucp_agent"
-          },
-          {
-            "$ref": "#/components/parameters/content_type"
-          },
-          {
-            "$ref": "#/components/parameters/accept"
           },
           {
             "$ref": "#/components/parameters/accept_language"
@@ -1445,12 +1288,6 @@
         "description": "Ask the Business about its resources, policies, and services, including questions other capabilities cannot answer. Returns a text answer with related links; pass resource identifiers to ground the question in Business resources across commerce domains, such as a product, location, cart, order, or booking.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/authorization"
-          },
-          {
-            "$ref": "#/components/parameters/x_api_key"
-          },
-          {
             "$ref": "#/components/parameters/signature"
           },
           {
@@ -1470,12 +1307,6 @@
           },
           {
             "$ref": "#/components/parameters/ucp_agent"
-          },
-          {
-            "$ref": "#/components/parameters/content_type"
-          },
-          {
-            "$ref": "#/components/parameters/accept"
           },
           {
             "$ref": "#/components/parameters/accept_language"
@@ -1531,23 +1362,21 @@
     "orderEvent": {
       "post": {
         "operationId": "order_event_webhook",
+        "security": [],
         "summary": "Order Event Webhook",
-        "description": "Merchant sends order lifecycle events to the platform's registered webhook URL. The platform provides the webhook URL during partner onboarding.",
+        "description": "Merchant sends order lifecycle events to the platform's registered webhook URL. The platform provides the webhook URL during partner onboarding. Deliveries MUST be signed using RFC 9421 HTTP Message Signatures.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/signature"
+            "$ref": "#/components/parameters/webhook_signature"
           },
           {
-            "$ref": "#/components/parameters/signature_input"
+            "$ref": "#/components/parameters/webhook_signature_input"
           },
           {
-            "$ref": "#/components/parameters/content_digest"
+            "$ref": "#/components/parameters/webhook_content_digest"
           },
           {
             "$ref": "#/components/parameters/ucp_agent"
-          },
-          {
-            "$ref": "#/components/parameters/x_api_key"
           },
           {
             "$ref": "#/components/parameters/webhook_timestamp"
@@ -1590,6 +1419,23 @@
     }
   },
   "components": {
+    "securitySchemes": {
+      "oauth2_bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "OAuth 2.0 access token issued by the business's authorization server, discovered via RFC 9728 protected-resource metadata where published and RFC 8414 or OpenID Connect Discovery server metadata. Covers both platform self-authentication (client_credentials) and platform authentication on behalf of an end user (authorization_code). See the Identity Linking specification."
+      },
+      "api_key": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Reusable API key allocated to the platform by the business."
+      },
+      "mutual_tls": {
+        "type": "mutualTLS",
+        "description": "Mutual TLS client authentication, for high-security environments."
+      }
+    },
     "parameters": {
       "checkout_session_id_path": {
         "name": "id",
@@ -1617,24 +1463,6 @@
         "schema": {
           "type": "string"
         }
-      },
-      "authorization": {
-        "name": "Authorization",
-        "in": "header",
-        "required": false,
-        "schema": {
-          "type": "string"
-        },
-        "description": "Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code)."
-      },
-      "x_api_key": {
-        "name": "X-API-Key",
-        "in": "header",
-        "required": false,
-        "schema": {
-          "type": "string"
-        },
-        "description": "Authenticates the platform with a reusable api key allocated to the platform by the business."
       },
       "signature": {
         "name": "Signature",
@@ -1701,24 +1529,6 @@
         },
         "description": "Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile=\"https://example.com/.well-known/ucp\"."
       },
-      "content_type": {
-        "name": "Content-Type",
-        "in": "header",
-        "required": false,
-        "schema": {
-          "type": "string"
-        },
-        "description": "Representation Metadata. Tells the receiver what the data in the message body actually is."
-      },
-      "accept": {
-        "name": "Accept",
-        "in": "header",
-        "required": false,
-        "schema": {
-          "type": "string"
-        },
-        "description": "Content Negotiation. The client tells the server what data formats it is capable of understanding."
-      },
       "accept_language": {
         "name": "Accept-Language",
         "in": "header",
@@ -1736,6 +1546,33 @@
           "type": "string"
         },
         "description": "Compression. The client tells the server which content-codings it supports, usually for compression."
+      },
+      "webhook_signature": {
+        "name": "Signature",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "RFC 9421 HTTP Message Signature. Required on all webhook deliveries. Format: `sig1=:<base64-signature>:`."
+      },
+      "webhook_signature_input": {
+        "name": "Signature-Input",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "RFC 9421 Signature-Input header. Required on all webhook deliveries. Format: `sig1=(\"@method\" \"@authority\" \"@path\" ...);keyid=\"<key-id>\"` (`created` is optional)."
+      },
+      "webhook_content_digest": {
+        "name": "Content-Digest",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "Body digest per RFC 9530. Required on all webhook deliveries. Format: `sha-256=:<base64-digest>:`."
       },
       "webhook_timestamp": {
         "name": "Webhook-Timestamp",
@@ -1923,8 +1760,7 @@
                       "description": "ID of the payment instrument in the containing Checkout associated with this device data collection Action."
                     },
                     "url": {
-                      "type": "string",
-                      "format": "uri",
+                      "$ref": "#/components/schemas/HttpsUrl",
                       "description": "URL for the invisible device data collection surface."
                     }
                   },
@@ -1958,8 +1794,7 @@
                       "description": "ID of the payment instrument in the containing Checkout associated with this 3DS challenge Action."
                     },
                     "url": {
-                      "type": "string",
-                      "format": "uri",
+                      "$ref": "#/components/schemas/HttpsUrl",
                       "description": "URL for the buyer-facing 3DS challenge surface."
                     }
                   },
@@ -2613,13 +2448,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
@@ -2663,13 +2496,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
@@ -2714,13 +2545,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
@@ -2763,13 +2592,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
@@ -2924,8 +2751,7 @@
                 "description": "An optional rich text description of the card to display to the user (e.g., 'Visa ending in 1234, expires 12/2025')."
               },
               "card_art": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "An optional URI to a rich image representing the card (e.g., card art provided by the issuer)."
               }
             },
@@ -3017,8 +2843,7 @@
             "description": "Policies (e.g., return/refund terms) that apply to the items in this cart. `applies_to` targets are relative to the response root; when absent or empty, refer to the URLs in `links[]`."
           },
           "continue_url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL for cart handoff and session recovery. Enables sharing and human-in-the-loop flows."
           },
           "expires_at": {
@@ -3418,13 +3243,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
@@ -3468,13 +3291,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
@@ -3691,8 +3512,7 @@
             "description": "RFC 3339 expiry timestamp. Default TTL is 6 hours from creation if not sent."
           },
           "continue_url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL for checkout handoff and session recovery. MUST be provided when status is requires_escalation. See specification for format and availability requirements."
           },
           "payment": {
@@ -4521,8 +4341,7 @@
             "description": "Product description in one or more formats."
           },
           "url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "Canonical product page URL."
           },
           "categories": {
@@ -4848,8 +4667,7 @@
             "description": "Array of messages describing why the operation failed."
           },
           "continue_url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL for buyer handoff or session recovery."
           }
         },
@@ -5142,8 +4960,7 @@
             "description": "Copy of the current manifest's `generated_at`. Strictly increasing per feed. A Platform compares it with the value of the snapshot it holds to decide whether to fetch the manifest."
           },
           "manifest": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "Absolute HTTPS URL of the feed's current manifest. Each snapshot has its own manifest URL, and the document at a manifest URL does not change once published. It may be on any HTTPS origin; it is trusted because the feed list obtained from the Business's declared `config.endpoint` returned it."
           },
           "extends": {
@@ -5189,13 +5006,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
@@ -5238,8 +5053,7 @@
         "title": "FeedConfig"
       },
       "FeedEndpoint": {
-        "type": "string",
-        "format": "uri",
+        "$ref": "#/components/schemas/HttpsUrl",
         "description": "Absolute HTTPS URL from which a Platform fetches the feed list. The operator of this endpoint acts for the Business and may be the Business, its commerce platform, or a delegated feed publisher; the Business declares it in its profile.",
         "title": "FeedEndpoint"
       },
@@ -5248,9 +5062,8 @@
         "description": "One file in a snapshot. Encoded per the manifest's `format`.",
         "properties": {
           "url": {
-            "type": "string",
-            "format": "uri-reference",
-            "description": "Location of the file: an absolute HTTPS URL, or a reference relative to the manifest's URL. May be on any origin. File URLs SHOULD be immutable; mutable URLs require `digest` in every referring manifest."
+            "$ref": "#/components/schemas/HttpsUrl",
+            "description": "Absolute HTTPS URL of the file. May be on any HTTPS origin. File URLs SHOULD be immutable; mutable URLs require `digest` in every referring manifest."
           },
           "digest": {
             "type": "string",
@@ -5393,13 +5206,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
@@ -5442,13 +5253,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
@@ -5548,13 +5357,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
@@ -5707,8 +5514,7 @@
             "description": "Carrier tracking number (required if type != processing)."
           },
           "tracking_url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to track this shipment (required if type != processing)."
           },
           "carrier": {
@@ -6087,13 +5893,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
@@ -6151,8 +5955,7 @@
             "description": "Product description in one or more formats."
           },
           "url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "Canonical product page URL."
           },
           "categories": {
@@ -6260,8 +6063,7 @@
             "description": "Product description in one or more formats."
           },
           "url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "Canonical product page URL."
           },
           "categories": {
@@ -6379,8 +6181,7 @@
             "description": "Variant description in one or more formats."
           },
           "url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "Canonical variant page URL."
           },
           "categories": {
@@ -6505,8 +6306,7 @@
             "description": "Product description in one or more formats."
           },
           "url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "Canonical product page URL."
           },
           "categories": {
@@ -6619,8 +6419,7 @@
             "description": "Variant description in one or more formats."
           },
           "url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "Canonical variant page URL."
           },
           "categories": {
@@ -6783,6 +6582,13 @@
         "type": "object",
         "additionalProperties": true
       },
+      "HttpsUrl": {
+        "pattern": "^[hH][tT][tT][pP][sS]://",
+        "format": "uri",
+        "title": "HttpsUrl",
+        "description": "An absolute HTTPS URL. The scheme is case-insensitive.",
+        "type": "string"
+      },
       "Id": {
         "description": "JSON-RPC request identifier. Notifications omit id; responses echo the request id, or use null when the request id could not be determined.",
         "oneOf": [
@@ -6814,13 +6620,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
@@ -6894,13 +6698,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
@@ -7055,9 +6857,8 @@
             "description": "Pricing basis for this item. On an authoritative Business response, the Business MUST include `unit_price` on every line whose pricing basis differs from its sale basis (for example, priced per pound but sold per `each`); presence on a line marks the rate as transactional rather than display-only. When the pricing basis is the sale basis, `item.price` fully denominates the charge and this field MAY be omitted."
           },
           "image_url": {
-            "type": "string",
-            "description": "Product image URI.",
-            "format": "uri"
+            "$ref": "#/components/schemas/HttpsUrl",
+            "description": "Product image URI."
           }
         },
         "title": "Item",
@@ -7450,7 +7251,7 @@
           },
           "parent_id": {
             "type": "string",
-            "description": "Parent line item identifier for any nested structures."
+            "description": "Identifier of the parent bundle line item this entry is a component of. Component totals are non-additive and excluded from aggregate totals; line items carrying `parent_id` are ignored in update requests."
           },
           "purchase_options": {
             "type": "array",
@@ -7515,7 +7316,7 @@
           },
           "parent_id": {
             "type": "string",
-            "description": "Parent line item identifier for any nested structures."
+            "description": "Identifier of the parent bundle line item this entry is a component of. Component totals are non-additive and excluded from aggregate totals; line items carrying `parent_id` are ignored in update requests."
           },
           "selected_purchase_option_id": {
             "type": "string",
@@ -7534,9 +7335,8 @@
             "description": "Type of link. Well-known values: `privacy_policy`, `terms_of_service`, `refund_policy`, `shipping_policy`, `faq`. Consumers SHOULD handle unknown values gracefully by displaying them using the `title` field or omitting the link."
           },
           "url": {
-            "type": "string",
-            "description": "The actual URL pointing to the content to be displayed.",
-            "format": "uri"
+            "$ref": "#/components/schemas/HttpsUrl",
+            "description": "The actual URL pointing to the content to be displayed."
           },
           "title": {
             "type": "string",
@@ -8154,8 +7954,7 @@
             "description": "Variant description in one or more formats."
           },
           "url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "Canonical variant page URL."
           },
           "categories": {
@@ -8509,8 +8308,7 @@
             }
           },
           "url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL of the media resource the Platform renders; interpretation is specialized per `type`."
           },
           "name": {
@@ -8544,8 +8342,7 @@
             ],
             "properties": {
               "url": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL of the preview image."
               },
               "width": {
@@ -8586,8 +8383,7 @@
             "const": "external_video"
           },
           "url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "The third-party player the Platform embeds. A video the Business serves as files from any origin, including a CDN, is `video`, not `external_video`."
           },
           "name": {
@@ -8621,8 +8417,7 @@
             ],
             "properties": {
               "url": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL of the preview image."
               },
               "width": {
@@ -8664,8 +8459,7 @@
             "const": "image"
           },
           "url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "A directly displayable image."
           },
           "name": {
@@ -8699,8 +8493,7 @@
             ],
             "properties": {
               "url": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL of the preview image."
               },
               "width": {
@@ -8742,8 +8535,7 @@
             "const": "model_3d"
           },
           "url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "The primary model file (e.g. GLB)."
           },
           "name": {
@@ -8777,8 +8569,7 @@
             ],
             "properties": {
               "url": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL of the preview image."
               },
               "width": {
@@ -8815,8 +8606,7 @@
       "MediaSource": {
         "properties": {
           "url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to this rendition's file or streaming manifest."
           },
           "mime_type": {
@@ -8859,8 +8649,7 @@
             "const": "video"
           },
           "url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "A playable rendition of the video: a progressive file or an adaptive-streaming manifest."
           },
           "name": {
@@ -8894,8 +8683,7 @@
             ],
             "properties": {
               "url": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL of the preview image."
               },
               "width": {
@@ -9152,13 +8940,11 @@
             "description": "Rendering contract for this warning. 'notice' (default): platform MUST display, MAY dismiss. 'disclosure': platform MUST display in proximity to the path-referenced component, MUST NOT hide or auto-dismiss. See specification for full contract."
           },
           "image_url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to a required visual element (e.g., warning symbol, energy class label)."
           },
           "url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "Reference URL for more information (e.g., regulatory site, registry entry, policy page)."
           }
         },
@@ -9269,8 +9055,7 @@
             "const": "oauth2"
           },
           "auth_url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "Base URL for authorization server metadata discovery. Platforms resolve metadata via RFC 8414 (/.well-known/oauth-authorization-server) with OIDC fallback (/.well-known/openid-configuration) on 404."
           },
           "required_claims": {
@@ -9322,8 +9107,7 @@
             "description": "Associated checkout ID for reconciliation."
           },
           "permalink_url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "Permalink to access the order on merchant site."
           },
           "line_items": {
@@ -9418,8 +9202,7 @@
             "description": "Human-readable label for identifying the order. MUST only be provided by the business."
           },
           "permalink_url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "Permalink to access the order on merchant site."
           }
         },
@@ -9498,7 +9281,7 @@
           },
           "parent_id": {
             "type": "string",
-            "description": "Parent line item identifier for any nested structures."
+            "description": "Identifier of the parent bundle line item this entry is a component of. Component totals are non-additive and excluded from order aggregate totals."
           },
           "purchase_option": {
             "$ref": "#/components/schemas/PurchaseOption",
@@ -9530,8 +9313,7 @@
         ],
         "properties": {
           "webhook_url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL where merchant sends order lifecycle events (webhooks)."
           }
         },
@@ -9765,13 +9547,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes."
           },
           "id": {
@@ -9808,13 +9588,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes."
           },
           "id": {
@@ -9853,13 +9631,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes."
           },
           "id": {
@@ -9896,13 +9672,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes."
           },
           "id": {
@@ -10026,13 +9800,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
@@ -10074,13 +9846,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
@@ -10176,13 +9946,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
@@ -10225,9 +9993,8 @@
         "title": "PermalinkConfig"
       },
       "PermalinkEndpoint": {
-        "type": "string",
-        "format": "uri",
-        "pattern": "^https://[^/?#\\s\\\\@]+(?:/[^?#\\s\\\\]*[^/?#\\s\\\\])?$",
+        "$ref": "#/components/schemas/HttpsUrl",
+        "pattern": "^[hH][tT][tT][pP][sS]://[^/?#\\s\\\\@]+(?:/[^?#\\s\\\\]*[^/?#\\s\\\\])?$",
         "description": "Absolute HTTPS browser endpoint with a non-empty authority and without userinfo, query, fragment, whitespace, backslashes, or trailing slash. Optional compact item path and query parameters are appended to this endpoint.",
         "title": "PermalinkEndpoint"
       },
@@ -10247,13 +10014,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
@@ -10296,13 +10061,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types."
           },
           "id": {
@@ -10516,8 +10279,7 @@
             "description": "RFC 9535 JSONPath expressions identifying the nodes this policy applies to, relative to the embedding response root (e.g., `$.line_items[0]` in cart/checkout, `$.products[2]` in catalog). Each target covers the node it names and everything nested under it, so a target on a product also covers its variants. A singular query (RFC 9535 Section 2.3.5.1; name and index selectors only) names a single node; filters, wildcards, and slices match a set. When omitted, the policy applies to the entire response. When policies of the same `type` contest a node, the narrowest target wins and overrides the rest. See the Policies section for how specificity resolves."
           },
           "url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "Optional link to the full policy document."
           }
         },
@@ -10652,8 +10414,7 @@
             "description": "Product description in one or more formats."
           },
           "url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "Canonical product page URL."
           },
           "categories": {
@@ -11887,8 +11648,7 @@
             "description": "RFC 9535 JSONPath expressions identifying the nodes this policy applies to, relative to the embedding response root (e.g., `$.line_items[0]` in cart/checkout, `$.products[2]` in catalog). Each target covers the node it names and everything nested under it, so a target on a product also covers its variants. A singular query (RFC 9535 Section 2.3.5.1; name and index selectors only) names a single node; filters, wildcards, and slices match a set. When omitted, the policy applies to the entire response. When policies of the same `type` contest a node, the narrowest target wins and overrides the rest. See the Policies section for how specificity resolves."
           },
           "url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "Optional link to the full policy document."
           },
           "eligibility": {
@@ -12220,13 +11980,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
           },
           "id": {
@@ -12249,8 +12007,7 @@
             "description": "Transport protocol for this service binding."
           },
           "endpoint": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "Endpoint URL for this transport binding."
           }
         }
@@ -12273,13 +12030,11 @@
                 "description": "Entity version in YYYY-MM-DD format."
               },
               "spec": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to human-readable specification document."
               },
               "schema": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
@@ -12298,8 +12053,7 @@
                 "default": "rest"
               },
               "endpoint": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "Endpoint URL for this transport binding."
               }
             },
@@ -12319,13 +12073,11 @@
                 "description": "Entity version in YYYY-MM-DD format."
               },
               "spec": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to human-readable specification document."
               },
               "schema": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
@@ -12344,8 +12096,7 @@
                 "default": "mcp"
               },
               "endpoint": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "Endpoint URL for this transport binding."
               }
             },
@@ -12365,13 +12116,11 @@
                 "description": "Entity version in YYYY-MM-DD format."
               },
               "spec": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to human-readable specification document."
               },
               "schema": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
@@ -12390,8 +12139,7 @@
                 "default": "a2a"
               },
               "endpoint": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "Endpoint URL for this transport binding."
               }
             },
@@ -12410,13 +12158,11 @@
                 "description": "Entity version in YYYY-MM-DD format."
               },
               "spec": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to human-readable specification document."
               },
               "schema": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
@@ -12434,8 +12180,7 @@
                 "default": "embedded"
               },
               "endpoint": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "Endpoint URL for this transport binding."
               }
             },
@@ -12462,13 +12207,11 @@
                 "description": "Entity version in YYYY-MM-DD format."
               },
               "spec": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to human-readable specification document."
               },
               "schema": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
@@ -12487,8 +12230,7 @@
                 "default": "rest"
               },
               "endpoint": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "Endpoint URL for this transport binding."
               }
             },
@@ -12509,13 +12251,11 @@
                 "description": "Entity version in YYYY-MM-DD format."
               },
               "spec": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to human-readable specification document."
               },
               "schema": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
@@ -12534,8 +12274,7 @@
                 "default": "mcp"
               },
               "endpoint": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "Endpoint URL for this transport binding."
               }
             },
@@ -12555,13 +12294,11 @@
                 "description": "Entity version in YYYY-MM-DD format."
               },
               "spec": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to human-readable specification document."
               },
               "schema": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
@@ -12580,8 +12317,7 @@
                 "default": "a2a"
               },
               "endpoint": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "Endpoint URL for this transport binding."
               }
             },
@@ -12602,13 +12338,11 @@
                 "description": "Entity version in YYYY-MM-DD format."
               },
               "spec": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to human-readable specification document."
               },
               "schema": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
@@ -12627,8 +12361,7 @@
                 "default": "embedded"
               },
               "endpoint": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "Endpoint URL for this transport binding."
               }
             },
@@ -12653,13 +12386,11 @@
                 "description": "Entity version in YYYY-MM-DD format."
               },
               "spec": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to human-readable specification document."
               },
               "schema": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
@@ -12678,8 +12409,7 @@
                 "default": "rest"
               },
               "endpoint": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "Endpoint URL for this transport binding."
               }
             },
@@ -12698,13 +12428,11 @@
                 "description": "Entity version in YYYY-MM-DD format."
               },
               "spec": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to human-readable specification document."
               },
               "schema": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
@@ -12723,8 +12451,7 @@
                 "default": "mcp"
               },
               "endpoint": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "Endpoint URL for this transport binding."
               }
             },
@@ -12743,13 +12470,11 @@
                 "description": "Entity version in YYYY-MM-DD format."
               },
               "spec": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to human-readable specification document."
               },
               "schema": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
@@ -12768,8 +12493,7 @@
                 "default": "a2a"
               },
               "endpoint": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "Endpoint URL for this transport binding."
               }
             },
@@ -12788,13 +12512,11 @@
                 "description": "Entity version in YYYY-MM-DD format."
               },
               "spec": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to human-readable specification document."
               },
               "schema": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
@@ -12812,8 +12534,7 @@
                 "default": "embedded"
               },
               "endpoint": {
-                "type": "string",
-                "format": "uri",
+                "$ref": "#/components/schemas/HttpsUrl",
                 "description": "Endpoint URL for this transport binding."
               }
             },
@@ -13195,8 +12916,7 @@
             "description": "RFC 9535 JSONPath expressions identifying the nodes this policy applies to, relative to the embedding response root (e.g., `$.line_items[0]` in cart/checkout, `$.products[2]` in catalog). Each target covers the node it names and everything nested under it, so a target on a product also covers its variants. A singular query (RFC 9535 Section 2.3.5.1; name and index selectors only) names a single node; filters, wildcards, and slices match a set. When omitted, the policy applies to the entire response. When policies of the same `type` contest a node, the narrowest target wins and overrides the rest. See the Policies section for how specificity resolves."
           },
           "url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "Optional link to the full policy document."
           }
         }
@@ -13560,8 +13280,7 @@
         ],
         "properties": {
           "profile": {
-            "type": "string",
-            "format": "uri-reference",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "Platform profile URI advertised to the business."
           }
         },
@@ -13689,8 +13408,7 @@
               "$ref": "#/components/schemas/Version"
             },
             "additionalProperties": {
-              "type": "string",
-              "format": "uri"
+              "$ref": "#/components/schemas/HttpsUrl"
             }
           }
         }
@@ -13707,13 +13425,11 @@
             "description": "Entity version in YYYY-MM-DD format."
           },
           "spec": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to human-readable specification document."
           },
           "schema": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "URL to the machine-readable definition for this entity."
           },
           "id": {
@@ -14119,8 +13835,7 @@
             "description": "Variant description in one or more formats."
           },
           "url": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "Canonical variant page URL."
           },
           "categories": {
