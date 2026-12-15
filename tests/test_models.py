@@ -1299,6 +1299,87 @@ class LockfileAndVersionContractTest(unittest.TestCase):
             ):
                 permalink.validate({"endpoint": endpoint})
 
+    @unittest.skipUnless(
+        importlib.util.find_spec("jsonschema"),
+        "jsonschema optional dependency not installed",
+    )
+    def test_bundled_openapi_rejects_lax_coerced_values(self) -> None:
+        # Pydantic's default lax mode coerces values that the bundled
+        # openapi.json rejects (see README Validation).
+        js_mod = importlib.import_module("jsonschema")
+        ref_mod = importlib.import_module("referencing")
+        ref_js = importlib.import_module("referencing.jsonschema")
+
+        spec = json.loads(
+            files("ucp_sdk").joinpath("openapi.json").read_text("utf-8")
+        )
+        registry = ref_mod.Registry().with_resource(
+            "urn:ucp:openapi", ref_js.DRAFT202012.create_resource(spec)
+        )
+        validator_cls = js_mod.Draft202012Validator
+        if not {"date", "date-time"} <= set(
+            validator_cls.FORMAT_CHECKER.checkers
+        ):
+            self.skipTest("jsonschema[format-nongpl] checkers not installed")
+
+        def validator(name: str) -> Any:
+            return validator_cls(
+                {"$ref": f"urn:ucp:openapi#/components/schemas/{name}"},
+                registry=registry,
+                format_checker=validator_cls.FORMAT_CHECKER,
+            )
+
+        total = validator("Total")
+        for amount, coerced in (("1500", 1500), (True, 1)):
+            payload: dict[str, Any] = {"type": "total", "amount": amount}
+            with self.subTest(schema="Total", amount=amount):
+                parsed = models_module.Total.model_validate(payload)
+                self.assertEqual(parsed.amount, coerced)
+                with self.assertRaises(js_mod.ValidationError):
+                    total.validate(payload)
+                with self.assertRaises(ValidationError):
+                    models_module.Total.model_validate_json(
+                        json.dumps(payload), strict=True
+                    )
+
+        feed = validator("Feed")
+        feed_base: dict[str, Any] = {
+            "id": "catalog",
+            "context": {},
+            "format": "dev.ucp.shopping.catalog.jsonl",
+            "interval": "P1D",
+            "manifest": "https://example.com/feeds/catalog/manifest.json",
+        }
+        for generated_at in (
+            1733000000,
+            "2026-12-01T10:00Z",
+            "2026-12-01 10:00:00Z",
+        ):
+            feed_payload = {**feed_base, "generated_at": generated_at}
+            with self.subTest(schema="Feed", generated_at=generated_at):
+                models_module.Feed.model_validate(feed_payload)
+                with self.assertRaises(js_mod.ValidationError):
+                    feed.validate(feed_payload)
+
+        # Valid per the spec, but datetime keeps only microseconds.
+        nanos = {**feed_base, "generated_at": "2026-12-01T10:00:00.123456789Z"}
+        feed.validate(nanos)
+        dumped = models_module.Feed.model_validate(nanos).model_dump(
+            mode="json"
+        )
+        self.assertEqual(dumped["generated_at"], "2026-12-01T10:00:00.123456Z")
+
+        interval = {
+            "start_date": "2026-12-01T00:00:00",
+            "end_date": "2026-12-31",
+        }
+        dates = models_module.DateInterval.model_validate(interval)
+        self.assertEqual(
+            dates.model_dump(mode="json")["start_date"], "2026-12-01"
+        )
+        with self.assertRaises(js_mod.ValidationError):
+            validator("DateInterval").validate(interval)
+
 
 if __name__ == "__main__":
     unittest.main()
