@@ -1230,6 +1230,75 @@ class LockfileAndVersionContractTest(unittest.TestCase):
         with self.assertRaises(js_mod.ValidationError):
             validator.validate(bad_uri)
 
+    @unittest.skipUnless(
+        importlib.util.find_spec("jsonschema"),
+        "jsonschema optional dependency not installed",
+    )
+    def test_bundled_openapi_enforces_https_url_patterns(self) -> None:
+        # The generated models type HttpsUrl and PermalinkEndpoint as
+        # AnyUrl, which drops the schema patterns (see README Validation).
+        # The bundled openapi.json still carries them, so validating
+        # against it rejects what AnyUrl lets through.
+        js_mod = importlib.import_module("jsonschema")
+        ref_mod = importlib.import_module("referencing")
+        ref_js = importlib.import_module("referencing.jsonschema")
+
+        spec = json.loads(
+            files("ucp_sdk").joinpath("openapi.json").read_text("utf-8")
+        )
+        registry = ref_mod.Registry().with_resource(
+            "urn:ucp:openapi", ref_js.DRAFT202012.create_resource(spec)
+        )
+
+        def validator(name: str) -> Any:
+            return js_mod.Draft202012Validator(
+                {"$ref": f"urn:ucp:openapi#/components/schemas/{name}"},
+                registry=registry,
+            )
+
+        https_url = validator("HttpsUrl")
+        for url in (
+            "https://a.example/x",
+            "HTTPS://a.example/x",
+            "Https://a.example",
+        ):
+            with self.subTest(schema="HttpsUrl", url=url):
+                https_url.validate(url)
+        for url in (
+            "http://a.example/x",
+            "javascript:alert(1)",
+            "file:///etc/passwd",
+            "//a.example/x",
+            "ftp://a.example/x",
+        ):
+            with (
+                self.subTest(schema="HttpsUrl", url=url),
+                self.assertRaises(js_mod.ValidationError),
+            ):
+                https_url.validate(url)
+
+        permalink = validator("PermalinkConfig")
+        for endpoint in (
+            "https://a.example",
+            "https://a.example/shop",
+            "HTTPS://a.example/shop/cart",
+        ):
+            with self.subTest(schema="PermalinkEndpoint", endpoint=endpoint):
+                permalink.validate({"endpoint": endpoint})
+        for endpoint in (
+            "http://a.example/shop",
+            "https://a.example/",
+            "https://a.example/shop/",
+            "https://a.example/shop?item=1",
+            "https://a.example/shop#top",
+            "https://user@a.example/shop",
+        ):
+            with (
+                self.subTest(schema="PermalinkEndpoint", endpoint=endpoint),
+                self.assertRaises(js_mod.ValidationError),
+            ):
+                permalink.validate({"endpoint": endpoint})
+
 
 if __name__ == "__main__":
     unittest.main()
