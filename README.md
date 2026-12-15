@@ -140,6 +140,15 @@ In particular, open discriminated unions (such as `FulfillmentDestination`,
 discriminator that fail a variant-specific field constraint will deserialize
 into `*Base` unless validated upfront against the bundled OpenAPI schemas.
 
+Likewise, `datamodel-code-generator` maps `format: uri` to Pydantic's `AnyUrl`
+and drops a `pattern` declared beside it. `HttpsUrl` (an absolute HTTPS URL) and
+`PermalinkEndpoint` (HTTPS, no userinfo, query, fragment or trailing slash) are
+therefore plain `AnyUrl` in the models: `http:`, `javascript:` and `file:` URLs
+deserialize without error, and `AnyUrl` normalizes an origin-only
+`"https://a.example"` to `"https://a.example/"`. The bundled `openapi.json`
+keeps both patterns, so validate untrusted payloads against it (below) before
+following or rendering a URL from them.
+
 To enforce normative UCP constraints (capability profile composition,
 directional `ucp_request` / `ucp_response` visibility, `dependentRequired`,
 `if`/`then`, `uniqueItems`, `contains`, `propertyNames`, `not.enum`, and
