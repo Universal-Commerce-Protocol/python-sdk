@@ -300,6 +300,7 @@ class UcpTransportAuth(httpx.Auth):
         h.setdefault("UCP-Agent", f'profile="{self.agent_profile_url}"')
         h.setdefault("Request-Id", str(uuid4()))
         if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+            # Fallback only: pass the same key yourself when retrying a write.
             h.setdefault("Idempotency-Key", str(uuid4()))
         if request.content:
             digest = base64.b64encode(hashlib.sha256(request.content).digest())
@@ -395,6 +396,8 @@ class PlatformStubFactory:
 ```
 
 ```python
+from uuid import uuid4
+import httpx
 from pydantic import TypeAdapter
 import ucp_models_2026_08_25 as m
 
@@ -405,7 +408,18 @@ with PlatformStubFactory(
     req = TypeAdapter(m.CheckoutCreateRequest).validate_python(
         {"line_items": [{"item": {"id": "sku_1"}, "quantity": 1}]}
     )
-    checkout = stub.request_model("POST", "/checkout-sessions", m.Checkout, req)
+    # One key per logical write, resent on every retry, so the merchant returns
+    # the original result instead of creating a second checkout.
+    headers = {"Idempotency-Key": str(uuid4())}
+    for attempt in range(3):
+        try:
+            checkout = stub.request_model(
+                "POST", "/checkout-sessions", m.Checkout, req, headers=headers
+            )
+            break
+        except httpx.TransportError:
+            if attempt == 2:
+                raise
 ```
 
 ## Development
