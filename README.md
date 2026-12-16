@@ -149,6 +149,17 @@ deserialize without error, and `AnyUrl` normalizes an origin-only
 keeps both patterns, so validate untrusted payloads against it (below) before
 following or rendering a URL from them.
 
+The models also validate in Pydantic's default lax mode, which coerces values
+the bundled `openapi.json` rejects: `"amount": "1500"` parses as `1500` and
+`"quantity": true` as `1`, a `date-time` field accepts the number `1733000000`,
+`"2026-12-01T10:00Z"` (no seconds) or a space instead of `T`, and a `date` field
+accepts `"2026-12-01T00:00:00"`. Values that pass the schema can still change:
+`date-time` keeps only microseconds, so `.123456789Z` comes back as `.123456Z`.
+Parsing wire JSON with `model_validate_json(raw, strict=True)` rejects the
+string and boolean integers, the numeric timestamp and the time on a `date`, but
+still accepts the loose `date-time` strings, so validate against `openapi.json`
+(below) to reject all of them.
+
 To enforce normative UCP constraints (capability profile composition,
 directional `ucp_request` / `ucp_response` visibility, `dependentRequired`,
 `if`/`then`, `uniqueItems`, `contains`, `propertyNames`, `not.enum`, and
