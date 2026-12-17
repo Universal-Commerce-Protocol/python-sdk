@@ -11985,7 +11985,7 @@
           },
           "schema": {
             "$ref": "#/components/schemas/HttpsUrl",
-            "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
+            "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
           },
           "id": {
             "type": "string",
@@ -12002,7 +12002,8 @@
               "rest",
               "mcp",
               "a2a",
-              "embedded"
+              "embedded",
+              "webmcp"
             ],
             "description": "Transport protocol for this service binding."
           },
@@ -12035,7 +12036,7 @@
               },
               "schema": {
                 "$ref": "#/components/schemas/HttpsUrl",
-                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12078,7 +12079,7 @@
               },
               "schema": {
                 "$ref": "#/components/schemas/HttpsUrl",
-                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12121,7 +12122,7 @@
               },
               "schema": {
                 "$ref": "#/components/schemas/HttpsUrl",
-                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12163,7 +12164,7 @@
               },
               "schema": {
                 "$ref": "#/components/schemas/HttpsUrl",
-                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12185,12 +12186,54 @@
               }
             },
             "title": "ServiceBusinessSchemaEmbedded"
+          },
+          {
+            "required": [
+              "version",
+              "transport"
+            ],
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "version": {
+                "$ref": "#/components/schemas/Version",
+                "description": "Entity version in YYYY-MM-DD format."
+              },
+              "spec": {
+                "$ref": "#/components/schemas/HttpsUrl",
+                "description": "URL to human-readable specification document."
+              },
+              "schema": {
+                "$ref": "#/components/schemas/HttpsUrl",
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
+              },
+              "id": {
+                "type": "string",
+                "description": "Unique identifier for this entity instance. Used to disambiguate when multiple instances exist."
+              },
+              "config": {
+                "type": "object",
+                "description": "Entity-specific configuration. Structure defined by each entity's schema.",
+                "additionalProperties": true
+              },
+              "transport": {
+                "type": "string",
+                "description": "Transport protocol for this service binding.",
+                "const": "webmcp",
+                "default": "webmcp"
+              },
+              "endpoint": {
+                "$ref": "#/components/schemas/HttpsUrl",
+                "description": "Endpoint URL for this transport binding."
+              }
+            },
+            "title": "ServiceBusinessSchemaWebmcp"
           }
         ]
       },
       "ServicePlatformSchema": {
         "title": "ServicePlatformSchema",
-        "description": "Full service declaration for platform-level discovery. All transports require `version`, `spec`, and `transport`. REST, MCP, and embedded additionally require `schema`.",
+        "description": "Full service declaration for platform-level discovery. All transports require `version`, `spec`, and `transport`. REST, MCP, and embedded additionally require `schema`. WebMCP also requires `schema`, and has no `endpoint`: the page that registers the tools serves them.",
         "anyOf": [
           {
             "required": [
@@ -12212,7 +12255,7 @@
               },
               "schema": {
                 "$ref": "#/components/schemas/HttpsUrl",
-                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12256,7 +12299,7 @@
               },
               "schema": {
                 "$ref": "#/components/schemas/HttpsUrl",
-                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12299,7 +12342,7 @@
               },
               "schema": {
                 "$ref": "#/components/schemas/HttpsUrl",
-                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12343,7 +12386,7 @@
               },
               "schema": {
                 "$ref": "#/components/schemas/HttpsUrl",
-                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12366,6 +12409,50 @@
               }
             },
             "title": "ServicePlatformSchemaEmbedded"
+          },
+          {
+            "required": [
+              "version",
+              "transport",
+              "spec",
+              "schema"
+            ],
+            "additionalProperties": true,
+            "type": "object",
+            "properties": {
+              "version": {
+                "$ref": "#/components/schemas/Version",
+                "description": "Entity version in YYYY-MM-DD format."
+              },
+              "spec": {
+                "$ref": "#/components/schemas/HttpsUrl",
+                "description": "URL to human-readable specification document."
+              },
+              "schema": {
+                "$ref": "#/components/schemas/HttpsUrl",
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
+              },
+              "id": {
+                "type": "string",
+                "description": "Unique identifier for this entity instance. Used to disambiguate when multiple instances exist."
+              },
+              "config": {
+                "type": "object",
+                "description": "Entity-specific configuration. Structure defined by each entity's schema.",
+                "additionalProperties": true
+              },
+              "transport": {
+                "type": "string",
+                "description": "Transport protocol for this service binding.",
+                "const": "webmcp",
+                "default": "webmcp"
+              },
+              "endpoint": {
+                "$ref": "#/components/schemas/HttpsUrl",
+                "description": "Endpoint URL for this transport binding."
+              }
+            },
+            "title": "ServicePlatformSchemaWebmcp"
           }
         ]
       },
@@ -12391,7 +12478,7 @@
               },
               "schema": {
                 "$ref": "#/components/schemas/HttpsUrl",
-                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12433,7 +12520,7 @@
               },
               "schema": {
                 "$ref": "#/components/schemas/HttpsUrl",
-                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12475,7 +12562,7 @@
               },
               "schema": {
                 "$ref": "#/components/schemas/HttpsUrl",
-                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12517,7 +12604,7 @@
               },
               "schema": {
                 "$ref": "#/components/schemas/HttpsUrl",
-                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
               },
               "id": {
                 "type": "string",
@@ -12539,6 +12626,48 @@
               }
             },
             "title": "ServiceResponseSchemaEmbedded"
+          },
+          {
+            "required": [
+              "version",
+              "transport"
+            ],
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "version": {
+                "$ref": "#/components/schemas/Version",
+                "description": "Entity version in YYYY-MM-DD format."
+              },
+              "spec": {
+                "$ref": "#/components/schemas/HttpsUrl",
+                "description": "URL to human-readable specification document."
+              },
+              "schema": {
+                "$ref": "#/components/schemas/HttpsUrl",
+                "description": "URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses."
+              },
+              "id": {
+                "type": "string",
+                "description": "Unique identifier for this entity instance. Used to disambiguate when multiple instances exist."
+              },
+              "config": {
+                "type": "object",
+                "description": "Entity-specific configuration. Structure defined by each entity's schema.",
+                "additionalProperties": true
+              },
+              "transport": {
+                "type": "string",
+                "description": "Transport protocol for this service binding.",
+                "const": "webmcp",
+                "default": "webmcp"
+              },
+              "endpoint": {
+                "$ref": "#/components/schemas/HttpsUrl",
+                "description": "Endpoint URL for this transport binding."
+              }
+            },
+            "title": "ServiceResponseSchemaWebmcp"
           }
         ]
       },

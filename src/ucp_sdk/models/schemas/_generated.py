@@ -5541,7 +5541,7 @@ class ServiceBase(BaseModel):
     """
     schema_: HttpsUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5551,7 +5551,7 @@ class ServiceBase(BaseModel):
     """
     Entity-specific configuration. Structure defined by each entity's schema.
     """
-    transport: Literal["rest", "mcp", "a2a", "embedded"]
+    transport: Literal["rest", "mcp", "a2a", "embedded", "webmcp"]
     """
     Transport protocol for this service binding.
     """
@@ -5579,7 +5579,7 @@ class ServiceBusinessSchemaRest(BaseModel):
     """
     schema_: HttpsUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5617,7 +5617,7 @@ class ServiceBusinessSchemaMcp(BaseModel):
     """
     schema_: HttpsUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5655,7 +5655,7 @@ class ServiceBusinessSchemaA2a(BaseModel):
     """
     schema_: HttpsUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5693,7 +5693,7 @@ class ServiceBusinessSchemaEmbedded(BaseModel):
     """
     schema_: HttpsUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5713,13 +5713,52 @@ class ServiceBusinessSchemaEmbedded(BaseModel):
     """
 
 
+class ServiceBusinessSchemaWebmcp(BaseModel):
+    """
+    Service binding for business/merchant configuration. May override platform endpoints.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    version: Version
+    """
+    Entity version in YYYY-MM-DD format.
+    """
+    spec: HttpsUrl | None = None
+    """
+    URL to human-readable specification document.
+    """
+    schema_: HttpsUrl | None = Field(None, alias="schema")
+    """
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    """
+    id: str | None = None
+    """
+    Unique identifier for this entity instance. Used to disambiguate when multiple instances exist.
+    """
+    config: dict[str, Any] | None = None
+    """
+    Entity-specific configuration. Structure defined by each entity's schema.
+    """
+    transport: Literal["webmcp"]
+    """
+    Transport protocol for this service binding.
+    """
+    endpoint: HttpsUrl | None = None
+    """
+    Endpoint URL for this transport binding.
+    """
+
+
 ServiceBusinessSchema = TypeAliasType(
     "ServiceBusinessSchema",
     Annotated[
         ServiceBusinessSchemaRest
         | ServiceBusinessSchemaMcp
         | ServiceBusinessSchemaA2a
-        | ServiceBusinessSchemaEmbedded,
+        | ServiceBusinessSchemaEmbedded
+        | ServiceBusinessSchemaWebmcp,
         Field(..., title="ServiceBusinessSchema"),
     ],
 )
@@ -5730,7 +5769,7 @@ Service binding for business/merchant configuration. May override platform endpo
 
 class ServicePlatformSchemaRest(BaseModel):
     """
-    Full service declaration for platform-level discovery. All transports require `version`, `spec`, and `transport`. REST, MCP, and embedded additionally require `schema`.
+    Full service declaration for platform-level discovery. All transports require `version`, `spec`, and `transport`. REST, MCP, and embedded additionally require `schema`. WebMCP also requires `schema`, and has no `endpoint`: the page that registers the tools serves them.
     """
 
     model_config = ConfigDict(
@@ -5746,7 +5785,7 @@ class ServicePlatformSchemaRest(BaseModel):
     """
     schema_: HttpsUrl = Field(..., alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5768,7 +5807,7 @@ class ServicePlatformSchemaRest(BaseModel):
 
 class ServicePlatformSchemaMcp(BaseModel):
     """
-    Full service declaration for platform-level discovery. All transports require `version`, `spec`, and `transport`. REST, MCP, and embedded additionally require `schema`.
+    Full service declaration for platform-level discovery. All transports require `version`, `spec`, and `transport`. REST, MCP, and embedded additionally require `schema`. WebMCP also requires `schema`, and has no `endpoint`: the page that registers the tools serves them.
     """
 
     model_config = ConfigDict(
@@ -5784,7 +5823,7 @@ class ServicePlatformSchemaMcp(BaseModel):
     """
     schema_: HttpsUrl = Field(..., alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5806,7 +5845,7 @@ class ServicePlatformSchemaMcp(BaseModel):
 
 class ServicePlatformSchemaA2a(BaseModel):
     """
-    Full service declaration for platform-level discovery. All transports require `version`, `spec`, and `transport`. REST, MCP, and embedded additionally require `schema`.
+    Full service declaration for platform-level discovery. All transports require `version`, `spec`, and `transport`. REST, MCP, and embedded additionally require `schema`. WebMCP also requires `schema`, and has no `endpoint`: the page that registers the tools serves them.
     """
 
     model_config = ConfigDict(
@@ -5822,7 +5861,7 @@ class ServicePlatformSchemaA2a(BaseModel):
     """
     schema_: HttpsUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5844,7 +5883,7 @@ class ServicePlatformSchemaA2a(BaseModel):
 
 class ServicePlatformSchemaEmbedded(BaseModel):
     """
-    Full service declaration for platform-level discovery. All transports require `version`, `spec`, and `transport`. REST, MCP, and embedded additionally require `schema`.
+    Full service declaration for platform-level discovery. All transports require `version`, `spec`, and `transport`. REST, MCP, and embedded additionally require `schema`. WebMCP also requires `schema`, and has no `endpoint`: the page that registers the tools serves them.
     """
 
     model_config = ConfigDict(
@@ -5860,7 +5899,7 @@ class ServicePlatformSchemaEmbedded(BaseModel):
     """
     schema_: HttpsUrl = Field(..., alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5880,18 +5919,57 @@ class ServicePlatformSchemaEmbedded(BaseModel):
     """
 
 
+class ServicePlatformSchemaWebmcp(BaseModel):
+    """
+    Full service declaration for platform-level discovery. All transports require `version`, `spec`, and `transport`. REST, MCP, and embedded additionally require `schema`. WebMCP also requires `schema`, and has no `endpoint`: the page that registers the tools serves them.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    version: Version
+    """
+    Entity version in YYYY-MM-DD format.
+    """
+    spec: HttpsUrl
+    """
+    URL to human-readable specification document.
+    """
+    schema_: HttpsUrl = Field(..., alias="schema")
+    """
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    """
+    id: str | None = None
+    """
+    Unique identifier for this entity instance. Used to disambiguate when multiple instances exist.
+    """
+    config: dict[str, Any] | None = None
+    """
+    Entity-specific configuration. Structure defined by each entity's schema.
+    """
+    transport: Literal["webmcp"]
+    """
+    Transport protocol for this service binding.
+    """
+    endpoint: HttpsUrl | None = None
+    """
+    Endpoint URL for this transport binding.
+    """
+
+
 ServicePlatformSchema = TypeAliasType(
     "ServicePlatformSchema",
     Annotated[
         ServicePlatformSchemaRest
         | ServicePlatformSchemaMcp
         | ServicePlatformSchemaA2a
-        | ServicePlatformSchemaEmbedded,
+        | ServicePlatformSchemaEmbedded
+        | ServicePlatformSchemaWebmcp,
         Field(..., title="ServicePlatformSchema"),
     ],
 )
 """
-Full service declaration for platform-level discovery. All transports require `version`, `spec`, and `transport`. REST, MCP, and embedded additionally require `schema`.
+Full service declaration for platform-level discovery. All transports require `version`, `spec`, and `transport`. REST, MCP, and embedded additionally require `schema`. WebMCP also requires `schema`, and has no `endpoint`: the page that registers the tools serves them.
 """
 
 
@@ -5913,7 +5991,7 @@ class ServiceResponseSchemaRest(BaseModel):
     """
     schema_: HttpsUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5951,7 +6029,7 @@ class ServiceResponseSchemaMcp(BaseModel):
     """
     schema_: HttpsUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -5989,7 +6067,7 @@ class ServiceResponseSchemaA2a(BaseModel):
     """
     schema_: HttpsUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -6027,7 +6105,7 @@ class ServiceResponseSchemaEmbedded(BaseModel):
     """
     schema_: HttpsUrl | None = Field(None, alias="schema")
     """
-    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
     """
     id: str | None = None
     """
@@ -6047,13 +6125,52 @@ class ServiceResponseSchemaEmbedded(BaseModel):
     """
 
 
+class ServiceResponseSchemaWebmcp(BaseModel):
+    """
+    Service binding in API responses. Includes per-resource transport configuration via typed config.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    version: Version
+    """
+    Entity version in YYYY-MM-DD format.
+    """
+    spec: HttpsUrl | None = None
+    """
+    URL to human-readable specification document.
+    """
+    schema_: HttpsUrl | None = Field(None, alias="schema")
+    """
+    URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+    """
+    id: str | None = None
+    """
+    Unique identifier for this entity instance. Used to disambiguate when multiple instances exist.
+    """
+    config: dict[str, Any] | None = None
+    """
+    Entity-specific configuration. Structure defined by each entity's schema.
+    """
+    transport: Literal["webmcp"]
+    """
+    Transport protocol for this service binding.
+    """
+    endpoint: HttpsUrl | None = None
+    """
+    Endpoint URL for this transport binding.
+    """
+
+
 ServiceResponseSchema = TypeAliasType(
     "ServiceResponseSchema",
     Annotated[
         ServiceResponseSchemaRest
         | ServiceResponseSchemaMcp
         | ServiceResponseSchemaA2a
-        | ServiceResponseSchemaEmbedded,
+        | ServiceResponseSchemaEmbedded
+        | ServiceResponseSchemaWebmcp,
         Field(..., title="ServiceResponseSchema"),
     ],
 )
