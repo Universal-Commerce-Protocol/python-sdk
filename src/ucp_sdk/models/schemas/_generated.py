@@ -785,6 +785,11 @@ class FulfillmentPurchaseOptionsLookupVariantBarcode(BaseModel):
     """
 
 
+ConditionItem = TypeAliasType(
+    "ConditionItem", Annotated[str, Field(..., min_length=1)]
+)
+
+
 class FulfillmentPurchaseOptionsVariantBarcode(
     FulfillmentPurchaseOptionsLookupVariantBarcode
 ):
@@ -2343,6 +2348,10 @@ class SearchFilters(BaseModel):
     categories: list[str] | None = None
     """
     Filter by product categories (OR logic — matches products in any listed categories). Values match against the value field in product category entries. Valid values can be discovered from the categories field in search results, merchant documentation, or standard taxonomies that businesses may align with.
+    """
+    condition: list[ConditionItem] | None = Field(None, min_length=1)
+    """
+    Filter by variant condition labels (OR logic). A variant matches if its `condition` contains at least one requested label. A variant with no stated condition does not match.
     """
     price: PriceFilter | None = None
 
@@ -4577,6 +4586,10 @@ class FulfillmentSearchFilters(BaseModel):
     """
     Filter by product categories (OR logic — matches products in any listed categories). Values match against the value field in product category entries. Valid values can be discovered from the categories field in search results, merchant documentation, or standard taxonomies that businesses may align with.
     """
+    condition: list[ConditionItem] | None = Field(None, min_length=1)
+    """
+    Filter by variant condition labels (OR logic). A variant matches if its `condition` contains at least one requested label. A variant with no stated condition does not match.
+    """
     price: PriceFilter | None = None
     fulfills_to: FulfillmentDestinationFilter | None = None
     """
@@ -6454,7 +6467,7 @@ class CheckoutUpdateRequest(BaseModel):
     )
     line_items: list[LineItemUpdateRequest]
     """
-    List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses.
+    List of line items being checked out. In create requests, the Platform MUST provide exactly one of line_items or cart_id. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses.
     """
     buyer: BuyerUpdateRequest | None = None
     """
@@ -7540,6 +7553,10 @@ class Variant(BaseModel):
     """
     Variant availability for purchase.
     """
+    condition: list[ConditionItem] | None = Field(None, min_length=1)
+    """
+    Distinct condition labels for the item as sold, including whether it is offered for resale. Does not establish return eligibility. Well-known labels: `new` (unused), `used` (previously used), `refurbished` (restored to working order), `secondhand` (offered as a resale item; does not by itself assert prior use, wear, or refurbishment). Labels can describe complementary facts. Businesses SHOULD set `condition` explicitly on every physical-goods variant, including `["new"]`; it need not be supplied for non-physical goods. Omit when not stated. Platforms MUST NOT reject a variant because it has an unrecognized label or interpret that label as `new`.
+    """
     options: list[SelectedOption] | None = None
     """
     Option values that define this variant (e.g., Color: Blue, Size: Large).
@@ -7780,11 +7797,11 @@ class CheckoutCreateRequestLineItems(BaseModel):
     )
     line_items: list[LineItemCreateRequest]
     """
-    List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses.
+    List of line items being checked out. In create requests, the Platform MUST provide exactly one of line_items or cart_id. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses.
     """
     cart_id: str | None = None
     """
-    Cart ID for checkout initialization. The Business MUST reject requests using it without negotiated Cart support. Cart contents take precedence over overlapping checkout fields; line_items may be omitted or empty.
+    Cart ID for checkout initialization. Mutually exclusive with other checkout-state inputs on create (only request-scoped signals and attribution may accompany cart_id). Requires negotiated Cart support.
     """
     buyer: BuyerCreateRequest | None = None
     """
@@ -7814,11 +7831,11 @@ class CheckoutCreateRequestCartId(BaseModel):
     )
     line_items: list[LineItemCreateRequest] | None = None
     """
-    List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses.
+    List of line items being checked out. In create requests, the Platform MUST provide exactly one of line_items or cart_id. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses.
     """
     cart_id: str
     """
-    Cart ID for checkout initialization. The Business MUST reject requests using it without negotiated Cart support. Cart contents take precedence over overlapping checkout fields; line_items may be omitted or empty.
+    Cart ID for checkout initialization. Mutually exclusive with other checkout-state inputs on create (only request-scoped signals and attribution may accompany cart_id). Requires negotiated Cart support.
     """
     buyer: BuyerCreateRequest | None = None
     """
@@ -8123,6 +8140,10 @@ class FulfillmentPurchaseOptionsLookupVariant(BaseModel):
     """
     Variant availability for purchase.
     """
+    condition: list[ConditionItem] | None = Field(None, min_length=1)
+    """
+    Distinct condition labels for the item as sold, including whether it is offered for resale. Does not establish return eligibility. Well-known labels: `new` (unused), `used` (previously used), `refurbished` (restored to working order), `secondhand` (offered as a resale item; does not by itself assert prior use, wear, or refurbishment). Labels can describe complementary facts. Businesses SHOULD set `condition` explicitly on every physical-goods variant, including `["new"]`; it need not be supplied for non-physical goods. Omit when not stated. Platforms MUST NOT reject a variant because it has an unrecognized label or interpret that label as `new`.
+    """
     options: list[SelectedOption] | None = None
     """
     Option values that define this variant (e.g., Color: Blue, Size: Large).
@@ -8219,6 +8240,10 @@ class FulfillmentPurchaseOptionsVariant(BaseModel):
     availability: Availability | None = None
     """
     Variant availability for purchase.
+    """
+    condition: list[ConditionItem] | None = Field(None, min_length=1)
+    """
+    Distinct condition labels for the item as sold, including whether it is offered for resale. Does not establish return eligibility. Well-known labels: `new` (unused), `used` (previously used), `refurbished` (restored to working order), `secondhand` (offered as a resale item; does not by itself assert prior use, wear, or refurbishment). Labels can describe complementary facts. Businesses SHOULD set `condition` explicitly on every physical-goods variant, including `["new"]`; it need not be supplied for non-physical goods. Omit when not stated. Platforms MUST NOT reject a variant because it has an unrecognized label or interpret that label as `new`.
     """
     options: list[SelectedOption] | None = None
     """
@@ -8512,6 +8537,10 @@ class LookupVariant(BaseModel):
     availability: Availability | None = None
     """
     Variant availability for purchase.
+    """
+    condition: list[ConditionItem] | None = Field(None, min_length=1)
+    """
+    Distinct condition labels for the item as sold, including whether it is offered for resale. Does not establish return eligibility. Well-known labels: `new` (unused), `used` (previously used), `refurbished` (restored to working order), `secondhand` (offered as a resale item; does not by itself assert prior use, wear, or refurbishment). Labels can describe complementary facts. Businesses SHOULD set `condition` explicitly on every physical-goods variant, including `["new"]`; it need not be supplied for non-physical goods. Omit when not stated. Platforms MUST NOT reject a variant because it has an unrecognized label or interpret that label as `new`.
     """
     options: list[SelectedOption] | None = None
     """
@@ -9318,7 +9347,7 @@ class Checkout(BaseModel):
     """
     line_items: list[LineItem]
     """
-    List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses.
+    List of line items being checked out. In create requests, the Platform MUST provide exactly one of line_items or cart_id. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses.
     """
     buyer: Buyer | None = None
     """
