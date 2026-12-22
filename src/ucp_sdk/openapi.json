@@ -3446,7 +3446,7 @@
             "items": {
               "$ref": "#/components/schemas/LineItem"
             },
-            "description": "List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses."
+            "description": "List of line items being checked out. In create requests, the Platform MUST provide exactly one of line_items or cart_id. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses."
           },
           "buyer": {
             "$ref": "#/components/schemas/Buyer",
@@ -3591,100 +3591,77 @@
         "type": "object"
       },
       "CheckoutCreateRequest": {
-        "title": "CheckoutCreateRequest",
+        "properties": {
+          "line_items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineItemCreateRequest"
+            },
+            "description": "List of line items being checked out. In create requests, the Platform MUST provide exactly one of line_items or cart_id. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses."
+          },
+          "cart_id": {
+            "type": "string",
+            "description": "Cart ID for checkout initialization. Mutually exclusive with other checkout-state inputs on create (only request-scoped signals and attribution may accompany cart_id). Requires negotiated Cart support."
+          },
+          "buyer": {
+            "$ref": "#/components/schemas/BuyerCreateRequest",
+            "description": "Buyer with consent tracking."
+          },
+          "context": {
+            "$ref": "#/components/schemas/Context"
+          },
+          "signals": {
+            "$ref": "#/components/schemas/Signals"
+          },
+          "attribution": {
+            "$ref": "#/components/schemas/Attribution"
+          },
+          "payment": {
+            "$ref": "#/components/schemas/PaymentCreateRequest",
+            "description": "Payment details with available and selected payment terms."
+          },
+          "discounts": {
+            "$ref": "#/components/schemas/DiscountsObjectCreateRequest"
+          },
+          "fulfillment": {
+            "$ref": "#/components/schemas/FulfillmentCreateRequest",
+            "description": "Fulfillment details."
+          }
+        },
         "anyOf": [
           {
-            "additionalProperties": true,
-            "type": "object",
+            "properties": {
+              "cart_id": {
+                "$comment": "Prohibits cart_id in the line_items branch.",
+                "not": {}
+              }
+            },
             "required": [
               "line_items"
             ],
-            "properties": {
-              "line_items": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/LineItemCreateRequest"
-                },
-                "description": "List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses."
-              },
-              "cart_id": {
-                "type": "string",
-                "description": "Cart ID for checkout initialization. The Business MUST reject requests using it without negotiated Cart support. Cart contents take precedence over overlapping checkout fields; line_items may be omitted or empty."
-              },
-              "buyer": {
-                "$ref": "#/components/schemas/BuyerCreateRequest",
-                "description": "Buyer with consent tracking."
-              },
-              "context": {
-                "$ref": "#/components/schemas/Context"
-              },
-              "signals": {
-                "$ref": "#/components/schemas/Signals"
-              },
-              "attribution": {
-                "$ref": "#/components/schemas/Attribution"
-              },
-              "payment": {
-                "$ref": "#/components/schemas/PaymentCreateRequest",
-                "description": "Payment details with available and selected payment terms."
-              },
-              "discounts": {
-                "$ref": "#/components/schemas/DiscountsObjectCreateRequest"
-              },
-              "fulfillment": {
-                "$ref": "#/components/schemas/FulfillmentCreateRequest",
-                "description": "Fulfillment details."
-              }
-            },
-            "title": "CheckoutCreateRequestLineItems"
+            "title": "CheckoutCreateRequestLineItems",
+            "type": "object",
+            "additionalProperties": true
           },
           {
-            "additionalProperties": true,
-            "type": "object",
+            "properties": {
+              "line_items": {
+                "$comment": "Prohibits line_items in the cart_id branch.",
+                "not": {}
+              }
+            },
             "required": [
               "cart_id"
             ],
-            "properties": {
-              "line_items": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/LineItemCreateRequest"
-                },
-                "description": "List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses."
-              },
-              "cart_id": {
-                "type": "string",
-                "description": "Cart ID for checkout initialization. The Business MUST reject requests using it without negotiated Cart support. Cart contents take precedence over overlapping checkout fields; line_items may be omitted or empty."
-              },
-              "buyer": {
-                "$ref": "#/components/schemas/BuyerCreateRequest",
-                "description": "Buyer with consent tracking."
-              },
-              "context": {
-                "$ref": "#/components/schemas/Context"
-              },
-              "signals": {
-                "$ref": "#/components/schemas/Signals"
-              },
-              "attribution": {
-                "$ref": "#/components/schemas/Attribution"
-              },
-              "payment": {
-                "$ref": "#/components/schemas/PaymentCreateRequest",
-                "description": "Payment details with available and selected payment terms."
-              },
-              "discounts": {
-                "$ref": "#/components/schemas/DiscountsObjectCreateRequest"
-              },
-              "fulfillment": {
-                "$ref": "#/components/schemas/FulfillmentCreateRequest",
-                "description": "Fulfillment details."
-              }
-            },
-            "title": "CheckoutCreateRequestCartId"
+            "title": "CheckoutCreateRequestCartId",
+            "type": "object",
+            "additionalProperties": true
           }
         ],
-        "description": "Request payload to create a new Checkout. Base checkout schema. Extensions compose onto this using allOf."
+        "additionalProperties": true,
+        "title": "CheckoutCreateRequest",
+        "description": "Request payload to create a new Checkout. Base checkout schema. Extensions compose onto this using allOf.",
+        "type": "object"
       },
       "CheckoutMandate": {
         "title": "CheckoutMandate",
@@ -3699,7 +3676,7 @@
             "items": {
               "$ref": "#/components/schemas/LineItemUpdateRequest"
             },
-            "description": "List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses."
+            "description": "List of line items being checked out. In create requests, the Platform MUST provide exactly one of line_items or cart_id. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses."
           },
           "buyer": {
             "$ref": "#/components/schemas/BuyerUpdateRequest",
@@ -6211,6 +6188,16 @@
             "$ref": "#/components/schemas/Availability",
             "description": "Variant availability for purchase."
           },
+          "condition": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "Distinct condition labels for the item as sold, including whether it is offered for resale. Does not establish return eligibility. Well-known labels: `new` (unused), `used` (previously used), `refurbished` (restored to working order), `secondhand` (offered as a resale item; does not by itself assert prior use, wear, or refurbishment). Labels can describe complementary facts. Businesses SHOULD set `condition` explicitly on every physical-goods variant, including `[\"new\"]`; it need not be supplied for non-physical goods. Omit when not stated. Platforms MUST NOT reject a variant because it has an unrecognized label or interpret that label as `new`."
+          },
           "options": {
             "type": "array",
             "items": {
@@ -6449,6 +6436,16 @@
             "$ref": "#/components/schemas/Availability",
             "description": "Variant availability for purchase."
           },
+          "condition": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "Distinct condition labels for the item as sold, including whether it is offered for resale. Does not establish return eligibility. Well-known labels: `new` (unused), `used` (previously used), `refurbished` (restored to working order), `secondhand` (offered as a resale item; does not by itself assert prior use, wear, or refurbishment). Labels can describe complementary facts. Businesses SHOULD set `condition` explicitly on every physical-goods variant, including `[\"new\"]`; it need not be supplied for non-physical goods. Omit when not stated. Platforms MUST NOT reject a variant because it has an unrecognized label or interpret that label as `new`."
+          },
           "options": {
             "type": "array",
             "items": {
@@ -6523,6 +6520,16 @@
               "type": "string"
             },
             "description": "Filter by product categories (OR logic — matches products in any listed categories). Values match against the value field in product category entries. Valid values can be discovered from the categories field in search results, merchant documentation, or standard taxonomies that businesses may align with."
+          },
+          "condition": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "Filter by variant condition labels (OR logic). A variant matches if its `condition` contains at least one requested label. A variant with no stated condition does not match."
           },
           "price": {
             "$ref": "#/components/schemas/PriceFilter"
@@ -7983,6 +7990,16 @@
           "availability": {
             "$ref": "#/components/schemas/Availability",
             "description": "Variant availability for purchase."
+          },
+          "condition": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "Distinct condition labels for the item as sold, including whether it is offered for resale. Does not establish return eligibility. Well-known labels: `new` (unused), `used` (previously used), `refurbished` (restored to working order), `secondhand` (offered as a resale item; does not by itself assert prior use, wear, or refurbishment). Labels can describe complementary facts. Businesses SHOULD set `condition` explicitly on every physical-goods variant, including `[\"new\"]`; it need not be supplied for non-physical goods. Omit when not stated. Platforms MUST NOT reject a variant because it has an unrecognized label or interpret that label as `new`."
           },
           "options": {
             "type": "array",
@@ -11758,6 +11775,16 @@
             },
             "description": "Filter by product categories (OR logic — matches products in any listed categories). Values match against the value field in product category entries. Valid values can be discovered from the categories field in search results, merchant documentation, or standard taxonomies that businesses may align with."
           },
+          "condition": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "Filter by variant condition labels (OR logic). A variant matches if its `condition` contains at least one requested label. A variant with no stated condition does not match."
+          },
           "price": {
             "$ref": "#/components/schemas/PriceFilter"
           }
@@ -13993,6 +14020,16 @@
           "availability": {
             "$ref": "#/components/schemas/Availability",
             "description": "Variant availability for purchase."
+          },
+          "condition": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "Distinct condition labels for the item as sold, including whether it is offered for resale. Does not establish return eligibility. Well-known labels: `new` (unused), `used` (previously used), `refurbished` (restored to working order), `secondhand` (offered as a resale item; does not by itself assert prior use, wear, or refurbishment). Labels can describe complementary facts. Businesses SHOULD set `condition` explicitly on every physical-goods variant, including `[\"new\"]`; it need not be supplied for non-physical goods. Omit when not stated. Platforms MUST NOT reject a variant because it has an unrecognized label or interpret that label as `new`."
           },
           "options": {
             "type": "array",
