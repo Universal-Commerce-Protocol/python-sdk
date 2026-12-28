@@ -1141,6 +1141,11 @@ class LockfileAndVersionContractTest(unittest.TestCase):
             self.assertNotEqual(legacy_res.returncode, 0)
             self.assertIn("2026-04-08", legacy_res.stderr)
 
+    def test_package_ships_py_typed_marker(self) -> None:
+        # PEP 561: without py.typed, mypy skips the installed package
+        # ("missing library stubs or py.typed marker") and every model is Any.
+        self.assertTrue(files("ucp_sdk").joinpath("py.typed").is_file())
+
     def test_bundled_openapi_resource(self) -> None:
         spec = json.loads(
             files("ucp_sdk").joinpath("openapi.json").read_text("utf-8")
