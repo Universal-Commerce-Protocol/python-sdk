@@ -17,6 +17,6 @@ set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH"
 # No cd here: generate_models.py resolves --spec-dir and UCP_SCHEMA_BIN
 # against the caller's directory before it switches to the repo root.
-root="$(dirname "$0")"
-exec uv run --project "$root" --link-mode=copy \
-  python "$root/scripts/generate_models.py" "$@"
+root="$(dirname -- "$0")"
+exec uv run --project="$root" --link-mode=copy \
+  python -- "$root/scripts/generate_models.py" "$@"

@@ -1143,8 +1143,15 @@ class LockfileAndVersionContractTest(unittest.TestCase):
             fake_uv.chmod(0o755)
             wrapper = script.parents[1] / "generate_models.sh"
             # Relative --spec-dir and UCP_SCHEMA_BIN resolve against the
-            # caller's directory, not the repo root.
-            for cmd in ([sys.executable, str(script)], [str(wrapper)]):
+            # caller's directory, not the repo root, however the wrapper itself
+            # is reached.
+            (sub_cwd / "-sdk").symlink_to(wrapper.parent)
+            for cmd in (
+                [sys.executable, str(script)],
+                [str(wrapper)],
+                [os.path.relpath(wrapper, sub_cwd.resolve())],
+                ["bash", "--", "-sdk/generate_models.sh"],
+            ):
                 with self.subTest(cmd=cmd):
                     legacy_res = subprocess.run(
                         [*cmd, "--spec-dir", "../legacy-spec"],
