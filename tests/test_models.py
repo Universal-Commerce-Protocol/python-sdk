@@ -1130,16 +1130,35 @@ class LockfileAndVersionContractTest(unittest.TestCase):
             (spec / "source/schemas/ucp.json").write_text("{}", "utf-8")
             sub_cwd = tmp / "nested-cwd"
             sub_cwd.mkdir()
-            rel_spec = Path("..") / "legacy-spec"
-            legacy_res = subprocess.run(
-                [sys.executable, str(script), "--spec-dir", str(rel_spec)],
-                cwd=sub_cwd,
-                env={**base_env, "UCP_SCHEMA_BIN": str(new_bin)},
-                capture_output=True,
-                text=True,
+            # generate_models.sh runs the script through uv, which the unit
+            # test job does not install, so stand in for it.
+            fake_uv = tmp / ".local/bin/uv"
+            fake_uv.parent.mkdir(parents=True)
+            fake_uv.write_text(
+                "#!/bin/sh\n"
+                'while [ "$1" != python ]; do shift; done\n'
+                f'shift; exec "{sys.executable}" "$@"\n',
+                encoding="utf-8",
             )
-            self.assertNotEqual(legacy_res.returncode, 0)
-            self.assertIn("2026-04-08", legacy_res.stderr)
+            fake_uv.chmod(0o755)
+            wrapper = script.parents[1] / "generate_models.sh"
+            # Relative --spec-dir and UCP_SCHEMA_BIN resolve against the
+            # caller's directory, not the repo root.
+            for cmd in ([sys.executable, str(script)], [str(wrapper)]):
+                with self.subTest(cmd=cmd):
+                    legacy_res = subprocess.run(
+                        [*cmd, "--spec-dir", "../legacy-spec"],
+                        cwd=sub_cwd,
+                        env={
+                            **base_env,
+                            "HOME": str(tmp),
+                            "UCP_SCHEMA_BIN": "../ucp-schema-new",
+                        },
+                        capture_output=True,
+                        text=True,
+                    )
+                    self.assertNotEqual(legacy_res.returncode, 0)
+                    self.assertIn("2026-04-08", legacy_res.stderr)
 
     def test_package_ships_py_typed_marker(self) -> None:
         # PEP 561: without py.typed, mypy skips the installed package

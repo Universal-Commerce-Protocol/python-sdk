@@ -76,10 +76,13 @@ def _is_valid_lock(lock: dict[str, object], vertical: str) -> bool:
     )
 
 
-def _resolve_ucp_schema(skip_ver_check: bool) -> tuple[str, str]:
+def _resolve_ucp_schema(cwd: Path, skip_ver_check: bool) -> tuple[str, str]:
     default_path = f"{Path.home() / '.local/bin'}:{os.environ.get('PATH', '')}"
-    bin_path = os.environ.get("UCP_SCHEMA_BIN") or shutil.which(
-        "ucp-schema", path=default_path
+    env_bin = os.environ.get("UCP_SCHEMA_BIN")
+    bin_path = (
+        str(cwd / env_bin)
+        if env_bin
+        else shutil.which("ucp-schema", path=default_path)
     )
     if not bin_path or not (
         Path(bin_path).is_file() and os.access(bin_path, os.X_OK)
@@ -183,7 +186,7 @@ def main(argv: list[str] | None = None) -> None:
         _die(f"Invalid --ref {args.ref!r} for channel {target_chan!r}.")
 
     skip_ver = os.environ.get("UCP_SKIP_VERSION_CHECK") == "1"
-    bin_path, bin_ver = _resolve_ucp_schema(skip_ver)
+    bin_path, bin_ver = _resolve_ucp_schema(orig_cwd, skip_ver)
     url = os.environ.get("UCP_REMOTE_URL", _UCP_URL)
     lock_path = Path("ucp-lock.json")
 
